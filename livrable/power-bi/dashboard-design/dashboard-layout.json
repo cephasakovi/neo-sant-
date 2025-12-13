@@ -1,0 +1,229 @@
+{
+  "dashboard": {
+    "name": "Économie de la Santé - NEO-SANTÉ",
+    "theme": "NEO-SANTÉ Dark",
+    "pages": [
+      {
+        "name": "Vue d'Ensemble Macroéconomique",
+        "visualizations": [
+          {
+            "id": "kpi-economies",
+            "type": "KPI Card",
+            "position": { "x": 0, "y": 0, "width": 450, "height": 200 },
+            "measure": "Économies Totales",
+            "format": "currency",
+            "color": "#10b981"
+          },
+          {
+            "id": "kpi-dalys",
+            "type": "KPI Card",
+            "position": { "x": 470, "y": 0, "width": 450, "height": 200 },
+            "measure": "DALYs Évités Total",
+            "format": "number",
+            "color": "#06b6d4"
+          },
+          {
+            "id": "kpi-qalys",
+            "type": "KPI Card",
+            "position": { "x": 940, "y": 0, "width": 450, "height": 200 },
+            "measure": "QALYs Gagnés Total",
+            "format": "number",
+            "color": "#3b82f6"
+          },
+          {
+            "id": "kpi-roi",
+            "type": "KPI Card",
+            "position": { "x": 1410, "y": 0, "width": 450, "height": 200 },
+            "measure": "ROI Pourcentage",
+            "format": "percentage",
+            "color": "#10b981"
+          },
+          {
+            "id": "chart-economies-pathology",
+            "type": "Stacked Column Chart",
+            "position": { "x": 0, "y": 220, "width": 900, "height": 400 },
+            "xAxis": "pathology_type",
+            "yAxis": "Économies Totales",
+            "legend": "year",
+            "title": "Économies par Pathologie et Année"
+          },
+          {
+            "id": "chart-roi-trend",
+            "type": "Area Chart",
+            "position": { "x": 920, "y": 220, "width": 940, "height": 400 },
+            "xAxis": "month",
+            "yAxis": "ROI Cumulé YTD",
+            "title": "Évolution du ROI (Année en cours)"
+          },
+          {
+            "id": "table-summary",
+            "type": "Table",
+            "position": { "x": 0, "y": 640, "width": 1860, "height": 300 },
+            "columns": [
+              "pathology_type",
+              "Cas Évités Total",
+              "Économies Totales",
+              "Investissement Total",
+              "ROI Pourcentage",
+              "DALYs Évités Total",
+              "QALYs Gagnés Total"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Analyse par Pathologie",
+        "visualizations": [
+          {
+            "id": "slicer-pathology",
+            "type": "Slicer",
+            "position": { "x": 0, "y": 0, "width": 300, "height": 200 },
+            "field": "pathology_type"
+          },
+          {
+            "id": "slicer-year",
+            "type": "Slicer",
+            "position": { "x": 320, "y": 0, "width": 600, "height": 200 },
+            "field": "year"
+          },
+          {
+            "id": "chart-savings-by-pathology",
+            "type": "Horizontal Bar Chart",
+            "position": { "x": 0, "y": 220, "width": 900, "height": 500 },
+            "xAxis": "Économies Totales",
+            "yAxis": "pathology_type",
+            "title": "Économies par Pathologie"
+          },
+          {
+            "id": "chart-roi-by-pathology",
+            "type": "Bar Chart",
+            "position": { "x": 920, "y": 220, "width": 940, "height": 500 },
+            "xAxis": "pathology_type",
+            "yAxis": "ROI par Pathologie",
+            "title": "ROI par Pathologie"
+          },
+          {
+            "id": "chart-dalys-qalys",
+            "type": "Clustered Column Chart",
+            "position": { "x": 0, "y": 740, "width": 1860, "height": 400 },
+            "xAxis": "pathology_type",
+            "series": [
+              { "name": "DALYs", "measure": "DALYs Évités par Pathologie", "color": "#06b6d4" },
+              { "name": "QALYs", "measure": "QALYs Gagnés par Pathologie", "color": "#3b82f6" }
+            ],
+            "title": "DALYs vs QALYs par Pathologie"
+          }
+        ]
+      },
+      {
+        "name": "Projections Temporelles",
+        "visualizations": [
+          {
+            "id": "slicer-period",
+            "type": "Slicer",
+            "position": { "x": 0, "y": 0, "width": 300, "height": 100 },
+            "field": "period",
+            "options": ["5 Ans", "10 Ans"]
+          },
+          {
+            "id": "chart-savings-projection",
+            "type": "Line and Stacked Column Chart",
+            "position": { "x": 0, "y": 120, "width": 1860, "height": 400 },
+            "xAxis": "year",
+            "yAxis": "Économies Totales",
+            "title": "Projection des Économies sur 10 Ans"
+          },
+          {
+            "id": "chart-dalys-projection",
+            "type": "Line Chart",
+            "position": { "x": 0, "y": 540, "width": 900, "height": 300 },
+            "xAxis": "year",
+            "yAxis": "DALYs Projection 10 Ans",
+            "title": "Projection DALYs"
+          },
+          {
+            "id": "chart-qalys-projection",
+            "type": "Line Chart",
+            "position": { "x": 980, "y": 540, "width": 880, "height": 300 },
+            "xAxis": "year",
+            "yAxis": "QALYs Projection 10 Ans",
+            "title": "Projection QALYs"
+          },
+          {
+            "id": "chart-roi-projection",
+            "type": "Area Chart",
+            "position": { "x": 0, "y": 860, "width": 1860, "height": 300 },
+            "xAxis": "year",
+            "yAxis": "ROI Projection 10 Ans",
+            "title": "Projection ROI"
+          }
+        ]
+      },
+      {
+        "name": "Analyse Comparative",
+        "visualizations": [
+          {
+            "id": "slicer-region",
+            "type": "Slicer",
+            "position": { "x": 0, "y": 0, "width": 300, "height": 200 },
+            "field": "region",
+            "multiSelect": true
+          },
+          {
+            "id": "slicer-age",
+            "type": "Slicer",
+            "position": { "x": 320, "y": 0, "width": 300, "height": 200 },
+            "field": "age_group"
+          },
+          {
+            "id": "chart-regional-comparison",
+            "type": "Map or Bar Chart",
+            "position": { "x": 0, "y": 220, "width": 900, "height": 600 },
+            "measure": "Économies Totales",
+            "dimension": "region",
+            "title": "Comparaison Régionale"
+          },
+          {
+            "id": "chart-age-comparison",
+            "type": "Donut Chart",
+            "position": { "x": 920, "y": 220, "width": 940, "height": 600 },
+            "measure": "Économies Totales",
+            "dimension": "age_group",
+            "title": "Comparaison par Groupe d'Âge"
+          },
+          {
+            "id": "chart-intervention-roi",
+            "type": "Clustered Bar Chart",
+            "position": { "x": 0, "y": 840, "width": 1860, "height": 400 },
+            "xAxis": "intervention_type",
+            "yAxis": "ROI par Intervention",
+            "title": "ROI par Type d'Intervention"
+          }
+        ]
+      }
+    ]
+  },
+  "theme": {
+    "name": "NEO-SANTÉ Dark",
+    "colors": {
+      "primary": "#06b6d4",
+      "secondary": "#3b82f6",
+      "success": "#10b981",
+      "warning": "#f97316",
+      "danger": "#ef4444",
+      "background": "#0a0e1a",
+      "card": "#0f1624",
+      "text": "#ffffff",
+      "textSecondary": "#94a3b8"
+    },
+    "fonts": {
+      "primary": "Inter",
+      "sizes": {
+        "title": 18,
+        "subtitle": 14,
+        "body": 11
+      }
+    }
+  }
+}
+

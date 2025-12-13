@@ -1,0 +1,83 @@
+// Mesures DAX pour les DALYs (Disability-Adjusted Life Years)
+// NEO-SANTÉ - Configuration No2
+
+// DALYs Évités Total
+DALYs Évités Total = 
+SUM('Economic Impact'[dalys_avoided])
+
+// DALYs Évités par Pathologie
+DALYs Évités par Pathologie = 
+CALCULATE(
+    [DALYs Évités Total],
+    VALUES('Economic Impact'[pathology_type])
+)
+
+// DALYs Évités Moyens par Cas
+DALYs Moyens par Cas = 
+DIVIDE(
+    [DALYs Évités Total],
+    [Cas Évités Total],
+    0
+)
+
+// DALYs Évités par Région
+DALYs Évités par Région = 
+CALCULATE(
+    [DALYs Évités Total],
+    VALUES('Economic Impact'[region])
+)
+
+// DALYs Évités par Groupe d'Âge
+DALYs Évités par Groupe d'Âge = 
+CALCULATE(
+    [DALYs Évités Total],
+    VALUES('Economic Impact'[age_group])
+)
+
+// DALYs Évités Cumulés (Année en cours)
+DALYs Évités Cumulés YTD = 
+CALCULATE(
+    [DALYs Évités Total],
+    DATESYTD('Economic Impact'[intervention_date])
+)
+
+// DALYs Évités Cumulés (5 dernières années)
+DALYs Évités 5 Ans = 
+CALCULATE(
+    [DALYs Évités Total],
+    DATESINPERIOD(
+        'Economic Impact'[intervention_date],
+        LASTDATE('Economic Impact'[intervention_date]),
+        -5,
+        YEAR
+    )
+)
+
+// DALYs Évités par Mois
+DALYs Évités par Mois = 
+CALCULATE(
+    [DALYs Évités Total],
+    VALUES('Economic Impact'[month])
+)
+
+// Projection DALYs (10 ans) - Basée sur la tendance
+DALYs Projection 10 Ans = 
+VAR CurrentYear = YEAR(TODAY())
+VAR ProjectedYears = 10
+VAR AvgAnnualDALYs = 
+    DIVIDE(
+        [DALYs Évités 5 Ans],
+        5,
+        0
+    )
+RETURN
+    AvgAnnualDALYs * ProjectedYears
+
+// Ratio DALYs / Investissement
+DALYs par Euro Investi = 
+DIVIDE(
+    [DALYs Évités Total],
+    [Investissement Total],
+    0
+)
+

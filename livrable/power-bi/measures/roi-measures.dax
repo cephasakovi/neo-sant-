@@ -1,0 +1,139 @@
+// Mesures DAX pour le ROI (Return on Investment)
+// NEO-SANTÉ - Configuration No2
+
+// Investissement Total
+Investissement Total = 
+SUM('Economic Impact'[prevention_cost])
+
+// Économies Totales Générées
+Économies Totales = 
+SUM('Economic Impact'[savings_generated])
+
+// Économies Nettes (Économies - Investissement)
+Économies Nettes = 
+[Économies Totales] - [Investissement Total]
+
+// ROI en Pourcentage
+ROI Pourcentage = 
+DIVIDE(
+    [Économies Nettes],
+    [Investissement Total],
+    0
+) * 100
+
+// ROI par Pathologie
+ROI par Pathologie = 
+CALCULATE(
+    [ROI Pourcentage],
+    VALUES('Economic Impact'[pathology_type])
+)
+
+// ROI par Région
+ROI par Région = 
+CALCULATE(
+    [ROI Pourcentage],
+    VALUES('Economic Impact'[region])
+)
+
+// ROI par Type d'Intervention
+ROI par Intervention = 
+CALCULATE(
+    [ROI Pourcentage],
+    VALUES('Economic Impact'[intervention_type])
+)
+
+// ROI Cumulé (Année en cours)
+ROI Cumulé YTD = 
+VAR SavingsYTD = 
+    CALCULATE(
+        [Économies Totales],
+        DATESYTD('Economic Impact'[intervention_date])
+    )
+VAR InvestmentYTD = 
+    CALCULATE(
+        [Investissement Total],
+        DATESYTD('Economic Impact'[intervention_date])
+    )
+RETURN
+    DIVIDE(
+        SavingsYTD - InvestmentYTD,
+        InvestmentYTD,
+        0
+    ) * 100
+
+// ROI sur 5 Ans
+ROI 5 Ans = 
+VAR Savings5Y = 
+    CALCULATE(
+        [Économies Totales],
+        DATESINPERIOD(
+            'Economic Impact'[intervention_date],
+            LASTDATE('Economic Impact'[intervention_date]),
+            -5,
+            YEAR
+        )
+    )
+VAR Investment5Y = 
+    CALCULATE(
+        [Investissement Total],
+        DATESINPERIOD(
+            'Economic Impact'[intervention_date],
+            LASTDATE('Economic Impact'[intervention_date]),
+            -5,
+            YEAR
+        )
+    )
+RETURN
+    DIVIDE(
+        Savings5Y - Investment5Y,
+        Investment5Y,
+        0
+    ) * 100
+
+// Projection ROI 10 Ans
+ROI Projection 10 Ans = 
+VAR AvgAnnualROI = 
+    DIVIDE(
+        [ROI 5 Ans],
+        5,
+        0
+    )
+RETURN
+    AvgAnnualROI * 10
+
+// Cas Évités Total
+Cas Évités Total = 
+SUM('Economic Impact'[case_prevented])
+
+// Coût par Cas Évité
+Coût par Cas Évité = 
+DIVIDE(
+    [Investissement Total],
+    [Cas Évités Total],
+    0
+)
+
+// Économies par Cas Évité
+Économies par Cas Évité = 
+DIVIDE(
+    [Économies Totales],
+    [Cas Évités Total],
+    0
+)
+
+// Ratio Économies / Investissement
+Ratio Économies Investissement = 
+DIVIDE(
+    [Économies Totales],
+    [Investissement Total],
+    0
+)
+
+// Break-Even Point (en années)
+Break-Even Point = 
+DIVIDE(
+    [Investissement Total],
+    [Économies Totales] / 5, // Économies annuelles moyennes
+    0
+)
+

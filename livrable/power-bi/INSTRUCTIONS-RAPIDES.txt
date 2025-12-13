@@ -1,0 +1,96 @@
+═══════════════════════════════════════════════════════════════
+  INSTRUCTIONS RAPIDES - Créer le Dashboard Power BI
+  NEO-SANTÉ - Configuration No2
+═══════════════════════════════════════════════════════════════
+
+ÉTAPE 1 : OUVRIR POWER BI DESKTOP
+───────────────────────────────────────────────────────────────
+1. Ouvrir Power BI Desktop
+2. Créer un nouveau rapport (File > New)
+
+ÉTAPE 2 : IMPORTER LES DONNÉES
+───────────────────────────────────────────────────────────────
+1. Home > Get Data > Text/CSV
+2. Sélectionner le fichier : NEO-SANTE-Health-Economics-Data.csv
+3. Cliquer sur "Load" pour charger les données
+4. La table "NEO-SANTE-Health-Economics-Data" apparaîtra
+
+ÉTAPE 3 : RENOMMER LA TABLE
+───────────────────────────────────────────────────────────────
+1. Clic droit sur la table > Rename
+2. Renommer en : "Economic Impact"
+
+ÉTAPE 4 : AJOUTER LES MESURES DAX
+───────────────────────────────────────────────────────────────
+1. Sélectionner la table "Economic Impact"
+2. Modeling > New Measure
+
+Copier-coller ces mesures (dans l'ordre) :
+
+MESURE 1 : Investissement Total
+────────────────────────────────
+Investissement Total = SUM('Economic Impact'[prevention_cost])
+
+MESURE 2 : Économies Totales
+──────────────────────────────
+Économies Totales = SUM('Economic Impact'[savings_generated])
+
+MESURE 3 : Économies Nettes
+───────────────────────────
+Économies Nettes = [Économies Totales] - [Investissement Total]
+
+MESURE 4 : ROI Pourcentage
+───────────────────────────
+ROI Pourcentage = DIVIDE([Économies Nettes], [Investissement Total], 0) * 100
+
+MESURE 5 : DALYs Évités Total
+──────────────────────────────
+DALYs Évités Total = SUM('Economic Impact'[dalys_avoided])
+
+MESURE 6 : QALYs Gagnés Total
+──────────────────────────────
+QALYs Gagnés Total = SUM('Economic Impact'[qalys_gained])
+
+MESURE 7 : Cas Évités Total
+────────────────────────────
+Cas Évités Total = SUM('Economic Impact'[case_prevented])
+
+Puis copier toutes les autres mesures depuis les fichiers :
+- measures/dalys-measures.dax
+- measures/qalys-measures.dax
+- measures/roi-measures.dax
+
+ÉTAPE 5 : CRÉER LES VISUALISATIONS
+───────────────────────────────────────────────────────────────
+Suivre le guide détaillé dans : dashboard-design/visualizations-guide.md
+
+OU créer rapidement :
+
+1. KPI Cards (4 cartes en haut) :
+   - Économies Totales
+   - DALYs Évités Total
+   - QALYs Gagnés Total
+   - ROI Pourcentage
+
+2. Graphique Colonnes : Économies par Pathologie
+   - Axe X : pathology_type
+   - Valeur : Économies Totales
+
+3. Graphique Ligne : Évolution ROI
+   - Axe X : intervention_date (par mois)
+   - Valeur : ROI Pourcentage
+
+ÉTAPE 6 : SAUVEGARDER
+───────────────────────────────────────────────────────────────
+File > Save As > NEO-SANTE-Health-Economics.pbix
+
+═══════════════════════════════════════════════════════════════
+  FICHIERS DISPONIBLES :
+═══════════════════════════════════════════════════════════════
+✓ NEO-SANTE-Health-Economics-Data.csv  → Données d'exemple
+✓ measures/*.dax                       → Toutes les mesures DAX
+✓ dashboard-design/visualizations-guide.md → Guide complet
+✓ queries/*.m                          → Requêtes Power Query (optionnel)
+
+═══════════════════════════════════════════════════════════════
+

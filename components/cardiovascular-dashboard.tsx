@@ -1,7 +1,18 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { Card } from "@/components/ui/card"
 import { Heart3DVisualization } from "@/components/heart-3d-visualization"
+
+// Charger le composant 3D uniquement côté client pour éviter les erreurs d'hydratation
+const RealisticHeartModel = dynamic(() => import("@/components/realistic-heart-model-simple").then((mod) => ({ default: mod.RealisticHeartModel })), {
+  ssr: false,
+  loading: () => (
+    <div className="relative aspect-square bg-black rounded-lg overflow-hidden flex items-center justify-center">
+      <div className="text-muted-foreground">Chargement du modèle 3D...</div>
+    </div>
+  ),
+})
 import { RiskTrajectoryChart } from "@/components/risk-trajectory-chart"
 import { RiskFactorsWidget } from "@/components/risk-factors-widget"
 import { RecommendationsPanel } from "@/components/recommendations-panel"
@@ -31,7 +42,7 @@ export function CardiovascularDashboard() {
             </div>
           </div>
 
-          <Tabs defaultValue="overview" className="hidden md:block">
+          <Tabs defaultValue="overview" className="hidden md:block" suppressHydrationWarning>
             <TabsList>
               <Link href="/">
                 <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
@@ -123,7 +134,15 @@ export function CardiovascularDashboard() {
                   Temps réel
                 </div>
               </div>
-              <Heart3DVisualization />
+              <RealisticHeartModel
+                heartRate={72}
+                bloodPressure={{ systolic: 128, diastolic: 82 }}
+                riskZones={[
+                  { name: "Valve aortique", position: [-0.3, 1.0, -0.1], riskLevel: 75, color: "#fbbf24" },
+                  { name: "Pression élevée", position: [0.6, 0.2, 0.8], riskLevel: 60, color: "#f97316" },
+                ]}
+                // modelPath="/models/heart.glb" // Décommentez si vous avez un modèle GLTF/GLB
+              />
             </Card>
 
             <XAIContributionWidget />

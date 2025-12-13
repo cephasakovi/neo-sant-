@@ -1,0 +1,78 @@
+// Mesures DAX pour les QALYs (Quality-Adjusted Life Years)
+// NEO-SANTÉ - Configuration No2
+
+// QALYs Gagnés Total
+QALYs Gagnés Total = 
+SUM('Economic Impact'[qalys_gained])
+
+// QALYs Gagnés par Pathologie
+QALYs Gagnés par Pathologie = 
+CALCULATE(
+    [QALYs Gagnés Total],
+    VALUES('Economic Impact'[pathology_type])
+)
+
+// QALYs Moyens par Cas
+QALYs Moyens par Cas = 
+DIVIDE(
+    [QALYs Gagnés Total],
+    [Cas Évités Total],
+    0
+)
+
+// QALYs Gagnés par Région
+QALYs Gagnés par Région = 
+CALCULATE(
+    [QALYs Gagnés Total],
+    VALUES('Economic Impact'[region])
+)
+
+// QALYs Gagnés par Groupe d'Âge
+QALYs Gagnés par Groupe d'Âge = 
+CALCULATE(
+    [QALYs Gagnés Total],
+    VALUES('Economic Impact'[age_group])
+)
+
+// QALYs Gagnés Cumulés (Année en cours)
+QALYs Gagnés Cumulés YTD = 
+CALCULATE(
+    [QALYs Gagnés Total],
+    DATESYTD('Economic Impact'[intervention_date])
+)
+
+// QALYs Gagnés (5 dernières années)
+QALYs Gagnés 5 Ans = 
+CALCULATE(
+    [QALYs Gagnés Total],
+    DATESINPERIOD(
+        'Economic Impact'[intervention_date],
+        LASTDATE('Economic Impact'[intervention_date]),
+        -5,
+        YEAR
+    )
+)
+
+// Projection QALYs (10 ans)
+QALYs Projection 10 Ans = 
+VAR AvgAnnualQALYs = 
+    DIVIDE(
+        [QALYs Gagnés 5 Ans],
+        5,
+        0
+    )
+RETURN
+    AvgAnnualQALYs * 10
+
+// Ratio QALYs / Investissement
+QALYs par Euro Investi = 
+DIVIDE(
+    [QALYs Gagnés Total],
+    [Investissement Total],
+    0
+)
+
+// Valeur Monétaire des QALYs (basée sur 50,000€/QALY standard)
+Valeur Monétaire QALYs = 
+[QALYs Gagnés Total] * 50000
+

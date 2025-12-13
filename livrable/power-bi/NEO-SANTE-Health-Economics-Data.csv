@@ -1,0 +1,52 @@
+patient_id,pathology_type,risk_level,intervention_date,case_prevented,cost_per_case,prevention_cost,savings_generated,dalys_avoided,qalys_gained,intervention_type,region,age_group,gender
+1,Diabète Type 2,High,2024-01-15,1,10000,500,9500,1.2,0.8,Prévention précoce,Île-de-France,50-64,M
+2,Maladies Cardiovasculaires,High,2024-01-20,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Île-de-France,50-64,F
+3,Hypertension,Medium,2024-02-01,1,8000,400,7600,0.8,0.6,Modification mode de vie,Auvergne-Rhône-Alpes,35-49,M
+4,Diabète Type 2,High,2024-02-10,1,10000,500,9500,1.2,0.8,Prévention précoce,Nouvelle-Aquitaine,50-64,F
+5,Maladies Cardiovasculaires,High,2024-02-15,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Provence-Alpes-Côte d'Azur,65+,M
+6,Hypertension,Medium,2024-03-01,1,8000,400,7600,0.8,0.6,Modification mode de vie,Occitanie,35-49,F
+7,Diabète Type 2,High,2024-03-10,1,10000,500,9500,1.2,0.8,Prévention précoce,Hauts-de-France,50-64,M
+8,Maladies Cardiovasculaires,High,2024-03-20,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Grand Est,65+,F
+9,Hypertension,Medium,2024-04-01,1,8000,400,7600,0.8,0.6,Modification mode de vie,Normandie,35-49,M
+10,Diabète Type 2,High,2024-04-15,1,10000,500,9500,1.2,0.8,Prévention précoce,Bretagne,50-64,F
+11,Maladies Cardiovasculaires,High,2024-05-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Pays de la Loire,65+,M
+12,Hypertension,Medium,2024-05-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Centre-Val de Loire,35-49,F
+13,Diabète Type 2,High,2024-05-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Bourgogne-Franche-Comté,50-64,M
+14,Maladies Cardiovasculaires,High,2024-06-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Île-de-France,65+,F
+15,Hypertension,Medium,2024-06-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Auvergne-Rhône-Alpes,35-49,M
+16,Diabète Type 2,High,2024-06-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Nouvelle-Aquitaine,50-64,F
+17,Maladies Cardiovasculaires,High,2024-07-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Provence-Alpes-Côte d'Azur,65+,M
+18,Hypertension,Medium,2024-07-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Occitanie,35-49,F
+19,Diabète Type 2,High,2024-07-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Hauts-de-France,50-64,M
+20,Maladies Cardiovasculaires,High,2024-08-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Grand Est,65+,F
+21,Hypertension,Medium,2024-08-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Normandie,35-49,M
+22,Diabète Type 2,High,2024-08-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Bretagne,50-64,F
+23,Maladies Cardiovasculaires,High,2024-09-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Pays de la Loire,65+,M
+24,Hypertension,Medium,2024-09-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Centre-Val de Loire,35-49,F
+25,Diabète Type 2,High,2024-09-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Bourgogne-Franche-Comté,50-64,M
+26,Maladies Cardiovasculaires,High,2024-10-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Île-de-France,65+,F
+27,Hypertension,Medium,2024-10-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Auvergne-Rhône-Alpes,35-49,M
+28,Diabète Type 2,High,2024-10-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Nouvelle-Aquitaine,50-64,F
+29,Maladies Cardiovasculaires,High,2024-11-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Provence-Alpes-Côte d'Azur,65+,M
+30,Hypertension,Medium,2024-11-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Occitanie,35-49,F
+31,Diabète Type 2,High,2024-11-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Hauts-de-France,50-64,M
+32,Maladies Cardiovasculaires,High,2024-12-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Grand Est,65+,F
+33,Hypertension,Medium,2024-12-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Normandie,35-49,M
+34,Diabète Type 2,High,2024-12-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Bretagne,50-64,F
+35,Maladies Cardiovasculaires,High,2025-01-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Pays de la Loire,65+,M
+36,Hypertension,Medium,2025-01-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Centre-Val de Loire,35-49,F
+37,Diabète Type 2,High,2025-01-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Bourgogne-Franche-Comté,50-64,M
+38,Maladies Cardiovasculaires,High,2025-02-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Île-de-France,65+,F
+39,Hypertension,Medium,2025-02-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Auvergne-Rhône-Alpes,35-49,M
+40,Diabète Type 2,High,2025-02-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Nouvelle-Aquitaine,50-64,F
+41,Maladies Cardiovasculaires,High,2025-03-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Provence-Alpes-Côte d'Azur,65+,M
+42,Hypertension,Medium,2025-03-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Occitanie,35-49,F
+43,Diabète Type 2,High,2025-03-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Hauts-de-France,50-64,M
+44,Maladies Cardiovasculaires,High,2025-04-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Grand Est,65+,F
+45,Hypertension,Medium,2025-04-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Normandie,35-49,M
+46,Diabète Type 2,High,2025-04-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Bretagne,50-64,F
+47,Maladies Cardiovasculaires,High,2025-05-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Pays de la Loire,65+,M
+48,Hypertension,Medium,2025-05-10,1,8000,400,7600,0.8,0.6,Modification mode de vie,Centre-Val de Loire,35-49,F
+49,Diabète Type 2,High,2025-05-20,1,10000,500,9500,1.2,0.8,Prévention précoce,Bourgogne-Franche-Comté,50-64,M
+50,Maladies Cardiovasculaires,High,2025-06-01,1,12000,600,11400,1.5,1.0,Suivi personnalisé,Île-de-France,65+,F
+

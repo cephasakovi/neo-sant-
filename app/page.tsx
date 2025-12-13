@@ -1,5 +1,5 @@
-import { CardiovascularDashboard } from "@/components/cardiovascular-dashboard"
+import { NeoSanteDashboard } from "@/components/neo-sante-dashboard"
 
 export default function Page() {
-  return <CardiovascularDashboard />
+  return <NeoSanteDashboard />
 }

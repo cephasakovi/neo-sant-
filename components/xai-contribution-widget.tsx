@@ -74,7 +74,18 @@ export function XAIContributionWidget() {
     }
   }
 
-  let currentAngle = 0
+  // Calculer les angles de manière déterministe pour éviter les erreurs d'hydratation
+  const calculateAngles = () => {
+    let currentAngle = 0
+    return contributions.map((contrib) => {
+      const startAngle = currentAngle
+      const endAngle = currentAngle + (contrib.percentage / 100) * 360
+      currentAngle = endAngle
+      return { startAngle, endAngle }
+    })
+  }
+
+  const angles = calculateAngles()
 
   return (
     <Card className="p-6 border-border bg-card/50 backdrop-blur-sm">
@@ -100,7 +111,7 @@ export function XAIContributionWidget() {
       <div className="flex items-center gap-6">
         {/* Sunburst Chart */}
         <div className="relative w-48 h-48">
-          <svg viewBox="-100 -100 200 200" className="w-full h-full">
+          <svg viewBox="-100 -100 200 200" className="w-full h-full" suppressHydrationWarning>
             <defs>
               {contributions.map((contrib, idx) => (
                 <filter key={idx} id={`glow-${idx}`}>
@@ -115,9 +126,7 @@ export function XAIContributionWidget() {
 
             {/* Outer ring - Categories */}
             {contributions.map((contrib, idx) => {
-              const startAngle = currentAngle
-              const endAngle = currentAngle + (contrib.percentage / 100) * 360
-              currentAngle = endAngle
+              const { startAngle, endAngle } = angles[idx]
 
               return (
                 <path
@@ -129,6 +138,7 @@ export function XAIContributionWidget() {
                   filter={hoveredCategory === contrib.category ? `url(#glow-${idx})` : undefined}
                   onMouseEnter={() => setHoveredCategory(contrib.category)}
                   onMouseLeave={() => setHoveredCategory(null)}
+                  suppressHydrationWarning
                 />
               )
             })}
