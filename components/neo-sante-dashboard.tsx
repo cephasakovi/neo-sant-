@@ -63,6 +63,12 @@ export function NeoSanteDashboard() {
                 Vue d'ensemble
               </Button>
             </Link>
+            <Link href="/nephrology">
+              <Button variant="ghost" className="w-full justify-start text-cyan-100/70 hover:text-white hover:bg-cyan-500/10">
+                <Activity className="w-4 h-4 mr-3" />
+                Néphrologie
+              </Button>
+            </Link>
             <Link href="/history">
               <Button variant="ghost" className="w-full justify-start text-cyan-100/70 hover:text-white hover:bg-cyan-500/10">
                 Historique
