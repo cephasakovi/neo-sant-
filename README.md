@@ -2,6 +2,8 @@
 
 *Automatically synced with your [v0.app](https://v0.app) deployments*
 
+> Dernière mise à jour : 26 février 2025
+
 [![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/jonathan01-devs-projects/v0-cardiology-dashboard)
 [![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/eP22QhasLaa)
 
