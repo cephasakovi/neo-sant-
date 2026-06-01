@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, Suspense, useEffect } from "react"
+import { useRef, useState, Suspense, useEffect, useMemo } from "react"
 import { Canvas, useFrame } from "@react-three/fiber"
 import { OrbitControls, useGLTF } from "@react-three/drei"
 import { Badge } from "@/components/ui/badge"
@@ -22,6 +22,69 @@ interface RealisticKidneyModelProps {
   creatinine?: number // Créatinine sérique
   riskZones?: RiskZone[]
   modelPath?: string
+}
+
+function createOrganicTexture(palette: string[], options: { fiber?: boolean; speckles?: number } = {}) {
+  const size = 256
+  const canvas = document.createElement("canvas")
+  canvas.width = size
+  canvas.height = size
+  const context = canvas.getContext("2d")
+
+  if (!context) {
+    return new THREE.CanvasTexture(canvas)
+  }
+
+  const gradient = context.createLinearGradient(0, 0, size, size)
+  palette.forEach((color, index) => {
+    gradient.addColorStop(index / Math.max(palette.length - 1, 1), color)
+  })
+  context.fillStyle = gradient
+  context.fillRect(0, 0, size, size)
+
+  if (options.fiber) {
+    for (let i = 0; i < 160; i += 1) {
+      const y = Math.random() * size
+      context.beginPath()
+      context.moveTo(0, y)
+      for (let x = 0; x <= size; x += 12) {
+        context.lineTo(x, y + Math.sin(x * 0.035 + i) * (4 + Math.random() * 8))
+      }
+      context.strokeStyle = "rgba(255, 188, 160, 0.12)"
+      context.lineWidth = 0.6 + Math.random()
+      context.stroke()
+    }
+  }
+
+  for (let i = 0; i < (options.speckles ?? 1000); i += 1) {
+    context.beginPath()
+    context.arc(Math.random() * size, Math.random() * size, Math.random() * 2.2, 0, Math.PI * 2)
+    context.fillStyle = Math.random() > 0.45 ? "rgba(70, 18, 14, 0.18)" : "rgba(255, 178, 144, 0.14)"
+    context.fill()
+  }
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.wrapS = THREE.RepeatWrapping
+  texture.wrapT = THREE.RepeatWrapping
+  texture.repeat.set(2, 2)
+  texture.anisotropy = 8
+  texture.needsUpdate = true
+
+  return texture
+}
+
+function useKidneyTextures() {
+  return useMemo(() => {
+    const cortex = createOrganicTexture(["#4f0b0d", "#8f1117", "#c91c22", "#f06b5b"], {
+      fiber: true,
+      speckles: 1600,
+    })
+    const bump = createOrganicTexture(["#303030", "#777777", "#d0d0d0"], {
+      fiber: true,
+      speckles: 1800,
+    })
+    return { bump, cortex }
+  }, [])
 }
 
 // Composant pour charger un modèle GLTF/GLB
@@ -86,163 +149,14 @@ function ProceduralKidneyWithAnimation({
 
 // Composant pour des reins procéduraux réalistes
 function ProceduralKidneys({ riskZones }: { riskZones: RiskZone[] }) {
-  const kidneyColor = "#c0845c" // Couleur beige/brun des reins
-  const kidneyColorLight = "#d4a574"
-  const kidneyColorDark = "#9d6b47"
-  const medullaColor = "#8b5a3c" // Médulla plus foncée
+  const textures = useKidneyTextures()
 
   return (
     <>
-      {/* Groupe principal - Deux reins */}
-      <group position={[0, 0, 0]} scale={[1.0, 1.0, 1.0]}>
-        {/* Rein Gauche */}
-        <group position={[-1.2, 0, 0]}>
-          {/* Corps principal du rein gauche (forme de haricot) */}
-          <mesh position={[0, 0, 0]} castShadow receiveShadow rotation={[0, 0.2, 0]}>
-            <torusKnotGeometry args={[0.8, 0.3, 100, 16, 2, 3]} />
-            <meshStandardMaterial
-              color={kidneyColor}
-              roughness={0.7}
-              metalness={0.1}
-              emissive={kidneyColorDark}
-              emissiveIntensity={0.1}
-            />
-          </mesh>
-
-          {/* Médulla (partie interne) - Rein gauche */}
-          <mesh position={[0.1, 0, 0.2]} castShadow rotation={[0, 0.2, 0]} scale={[0.6, 0.6, 0.6]}>
-            <torusKnotGeometry args={[0.7, 0.25, 80, 14, 2, 3]} />
-            <meshStandardMaterial
-              color={medullaColor}
-              roughness={0.8}
-              metalness={0.05}
-              emissive={kidneyColorDark}
-              emissiveIntensity={0.15}
-            />
-          </mesh>
-
-          {/* Hile rénal (point d'entrée des vaisseaux) - Rein gauche */}
-          <mesh position={[0.3, 0, 0.4]} rotation={[0, 0.2, 0]} castShadow>
-            <cylinderGeometry args={[0.15, 0.2, 0.3, 16]} />
-            <meshStandardMaterial color="#6b4423" roughness={0.6} metalness={0.2} />
-          </mesh>
-        </group>
-
-        {/* Rein Droit */}
-        <group position={[1.2, 0, 0]}>
-          {/* Corps principal du rein droit (forme de haricot) */}
-          <mesh position={[0, 0, 0]} castShadow receiveShadow rotation={[0, -0.2, 0]}>
-            <torusKnotGeometry args={[0.8, 0.3, 100, 16, 2, 3]} />
-            <meshStandardMaterial
-              color={kidneyColor}
-              roughness={0.7}
-              metalness={0.1}
-              emissive={kidneyColorDark}
-              emissiveIntensity={0.1}
-            />
-          </mesh>
-
-          {/* Médulla (partie interne) - Rein droit */}
-          <mesh position={[-0.1, 0, 0.2]} castShadow rotation={[0, -0.2, 0]} scale={[0.6, 0.6, 0.6]}>
-            <torusKnotGeometry args={[0.7, 0.25, 80, 14, 2, 3]} />
-            <meshStandardMaterial
-              color={medullaColor}
-              roughness={0.8}
-              metalness={0.05}
-              emissive={kidneyColorDark}
-              emissiveIntensity={0.15}
-            />
-          </mesh>
-
-          {/* Hile rénal (point d'entrée des vaisseaux) - Rein droit */}
-          <mesh position={[-0.3, 0, 0.4]} rotation={[0, -0.2, 0]} castShadow>
-            <cylinderGeometry args={[0.15, 0.2, 0.3, 16]} />
-            <meshStandardMaterial color="#6b4423" roughness={0.6} metalness={0.2} />
-          </mesh>
-        </group>
-      </group>
-
-      {/* Vaisseaux sanguins - Artères rénales */}
-      <group scale={[1.0, 1.0, 1.0]}>
-        {/* Artère rénale gauche */}
-        <mesh position={[-1.2, 0.8, 0]} rotation={[-0.3, 0.2, 0]} castShadow>
-          <cylinderGeometry args={[0.12, 0.15, 1.2, 20]} />
-          <meshStandardMaterial color="#dc2626" roughness={0.3} metalness={0.3} />
-        </mesh>
-
-        {/* Artère rénale droite */}
-        <mesh position={[1.2, 0.8, 0]} rotation={[-0.3, -0.2, 0]} castShadow>
-          <cylinderGeometry args={[0.12, 0.15, 1.2, 20]} />
-          <meshStandardMaterial color="#dc2626" roughness={0.3} metalness={0.3} />
-        </mesh>
-
-        {/* Veines rénales */}
-        <mesh position={[-1.2, -0.8, 0]} rotation={[0.3, 0.2, 0]} castShadow>
-          <cylinderGeometry args={[0.14, 0.12, 1.0, 20]} />
-          <meshStandardMaterial color="#3b82f6" roughness={0.4} metalness={0.2} />
-        </mesh>
-
-        <mesh position={[1.2, -0.8, 0]} rotation={[0.3, -0.2, 0]} castShadow>
-          <cylinderGeometry args={[0.14, 0.12, 1.0, 20]} />
-          <meshStandardMaterial color="#3b82f6" roughness={0.4} metalness={0.2} />
-        </mesh>
-      </group>
-
-      {/* Urètres */}
-      <group scale={[1.0, 1.0, 1.0]}>
-        {/* Urètre gauche */}
-        <mesh position={[-1.2, -1.0, 0.3]} rotation={[0.4, 0.2, 0]} castShadow>
-          <cylinderGeometry args={[0.08, 0.1, 1.5, 16]} />
-          <meshStandardMaterial color="#94a3b8" roughness={0.5} metalness={0.1} />
-        </mesh>
-
-        {/* Urètre droit */}
-        <mesh position={[1.2, -1.0, 0.3]} rotation={[0.4, -0.2, 0]} castShadow>
-          <cylinderGeometry args={[0.08, 0.1, 1.5, 16]} />
-          <meshStandardMaterial color="#94a3b8" roughness={0.5} metalness={0.1} />
-        </mesh>
-      </group>
-
-      {/* Glomérules (petites structures de filtration) - visibles comme points lumineux */}
-      <group scale={[1.0, 1.0, 1.0]}>
-        {Array.from({ length: 12 }).map((_, i) => {
-          const angle = (i / 12) * Math.PI * 2
-          const radius = 0.6
-          const x = Math.cos(angle) * radius
-          const y = Math.sin(angle) * radius
-          const z = (Math.random() - 0.5) * 0.4
-          return (
-            <mesh key={`left-${i}`} position={[-1.2 + x * 0.3, y * 0.3, z]} castShadow>
-              <sphereGeometry args={[0.05, 12, 12]} />
-              <meshStandardMaterial
-                color="#ef4444"
-                emissive="#dc2626"
-                emissiveIntensity={0.8}
-                metalness={0.5}
-                roughness={0.2}
-              />
-            </mesh>
-          )
-        })}
-        {Array.from({ length: 12 }).map((_, i) => {
-          const angle = (i / 12) * Math.PI * 2
-          const radius = 0.6
-          const x = Math.cos(angle) * radius
-          const y = Math.sin(angle) * radius
-          const z = (Math.random() - 0.5) * 0.4
-          return (
-            <mesh key={`right-${i}`} position={[1.2 + x * 0.3, y * 0.3, z]} castShadow>
-              <sphereGeometry args={[0.05, 12, 12]} />
-              <meshStandardMaterial
-                color="#ef4444"
-                emissive="#dc2626"
-                emissiveIntensity={0.8}
-                metalness={0.5}
-                roughness={0.2}
-              />
-            </mesh>
-          )
-        })}
+      <group scale={[1.02, 1.02, 1.02]} position={[0, -0.08, 0]}>
+        <KidneyOrgan side="left" position={[-1.08, 0.0, 0]} textures={textures} />
+        <KidneyOrgan side="right" position={[1.08, -0.02, 0]} textures={textures} />
+        <RenalVascularTree />
       </group>
 
       {/* Risk zone markers */}
@@ -250,6 +164,249 @@ function ProceduralKidneys({ riskZones }: { riskZones: RiskZone[] }) {
         <RiskMarker key={index} position={zone.position} riskLevel={zone.riskLevel} color={zone.color} />
       ))}
     </>
+  )
+}
+
+function CurvedTube({
+  color,
+  emissive,
+  opacity = 1,
+  points,
+  radius,
+  radialSegments = 12,
+  segments = 48,
+}: {
+  color: string
+  emissive: string
+  opacity?: number
+  points: [number, number, number][]
+  radius: number
+  radialSegments?: number
+  segments?: number
+}) {
+  const curve = useMemo(() => new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point))), [points])
+
+  return (
+    <mesh castShadow receiveShadow>
+      <tubeGeometry args={[curve, segments, radius, radialSegments, false]} />
+      <meshStandardMaterial
+        color={color}
+        emissive={emissive}
+        emissiveIntensity={0.22}
+        metalness={0.08}
+        opacity={opacity}
+        roughness={0.32}
+        transparent={opacity < 1}
+      />
+    </mesh>
+  )
+}
+
+function KidneyOrgan({
+  position,
+  side,
+  textures,
+}: {
+  position: [number, number, number]
+  side: "left" | "right"
+  textures: ReturnType<typeof useKidneyTextures>
+}) {
+  const direction = side === "left" ? 1 : -1
+
+  return (
+    <group position={position} rotation={[0.03, direction * 0.16, direction * 0.08]}>
+      <mesh castShadow receiveShadow position={[-direction * 0.08, 0, 0]} scale={[0.5, 1.02, 0.32]}>
+        <sphereGeometry args={[1, 72, 48]} />
+        <KidneyMaterial textures={textures} />
+      </mesh>
+
+      <mesh castShadow receiveShadow position={[-direction * 0.18, 0.45, 0.02]} rotation={[0, 0, -direction * 0.14]} scale={[0.46, 0.48, 0.3]}>
+        <sphereGeometry args={[1, 56, 36]} />
+        <KidneyMaterial textures={textures} />
+      </mesh>
+
+      <mesh castShadow receiveShadow position={[-direction * 0.12, -0.5, 0.0]} rotation={[0, 0, direction * 0.1]} scale={[0.42, 0.52, 0.29]}>
+        <sphereGeometry args={[1, 56, 36]} />
+        <KidneyMaterial textures={textures} />
+      </mesh>
+
+      <mesh castShadow receiveShadow position={[direction * 0.16, -0.08, 0.01]} rotation={[0, 0, direction * 0.08]} scale={[0.22, 0.68, 0.24]}>
+        <sphereGeometry args={[1, 44, 30]} />
+        <KidneyMaterial textures={textures} />
+      </mesh>
+
+      <mesh position={[direction * 0.3, 0.02, 0.24]} rotation={[0, direction * 0.18, 0]} scale={[0.2, 0.46, 0.085]}>
+        <sphereGeometry args={[1, 32, 22]} />
+        <meshStandardMaterial color="#4a080b" roughness={0.7} metalness={0.02} />
+      </mesh>
+
+      <mesh position={[direction * 0.35, 0.02, 0.34]} rotation={[Math.PI / 2, 0, direction * 0.14]}>
+        <torusGeometry args={[0.17, 0.02, 12, 44]} />
+        <meshStandardMaterial color="#f5c04a" emissive="#8a5a00" emissiveIntensity={0.12} roughness={0.34} metalness={0.05} />
+      </mesh>
+
+      <mesh position={[direction * 0.29, 0.02, 0.37]} rotation={[Math.PI / 2, 0, direction * 0.12]} scale={[0.72, 1, 1]}>
+        <torusGeometry args={[0.28, 0.01, 10, 52, Math.PI * 1.15]} />
+        <meshBasicMaterial color="#2f0608" transparent opacity={0.56} depthWrite={false} />
+      </mesh>
+
+      <mesh position={[-direction * 0.08, 1.02, 0.02]} rotation={[0.08, 0, direction * 0.18]} scale={[0.28, 0.12, 0.09]} castShadow>
+        <sphereGeometry args={[1, 28, 18]} />
+        <meshPhysicalMaterial color="#d49a46" roughness={0.7} metalness={0.02} clearcoat={0.14} emissive="#5a3513" emissiveIntensity={0.03} />
+      </mesh>
+
+      <mesh position={[-direction * 0.22, 0.44, 0.34]} rotation={[0.22, direction * 0.12, direction * 0.22]} scale={[0.2, 0.42, 0.012]}>
+        <sphereGeometry args={[1, 24, 14]} />
+        <meshBasicMaterial color="#ffd8d6" transparent opacity={0.36} depthWrite={false} />
+      </mesh>
+
+      <mesh position={[-direction * 0.12, -0.58, 0.33]} rotation={[-0.18, direction * 0.08, -direction * 0.18]} scale={[0.13, 0.32, 0.01]}>
+        <sphereGeometry args={[1, 20, 12]} />
+        <meshBasicMaterial color="#ffd8d6" transparent opacity={0.16} depthWrite={false} />
+      </mesh>
+
+      <CurvedTube
+        points={[
+          [direction * 0.2, 0.5, 0.34],
+          [direction * 0.05, 0.18, 0.36],
+          [direction * 0.12, -0.16, 0.34],
+          [direction * 0.02, -0.54, 0.28],
+        ]}
+        radius={0.01}
+        color="#642018"
+        emissive="#2d0908"
+        opacity={0.7}
+        radialSegments={6}
+        segments={30}
+      />
+
+      <KidneySurfaceBranches direction={direction} />
+    </group>
+  )
+}
+
+function KidneyMaterial({ textures }: { textures: ReturnType<typeof useKidneyTextures> }) {
+  return (
+    <meshPhysicalMaterial
+      color="#b71219"
+      map={textures.cortex}
+      bumpMap={textures.bump}
+      bumpScale={0.028}
+      displacementMap={textures.bump}
+      displacementScale={0.004}
+      roughness={0.24}
+      metalness={0.04}
+      clearcoat={0.88}
+      clearcoatRoughness={0.12}
+      sheen={0.8}
+      sheenColor="#ffb4a8"
+      emissive="#4a0508"
+      emissiveIntensity={0.08}
+    />
+  )
+}
+
+function KidneySurfaceBranches({ direction }: { direction: number }) {
+  const blueBranches = [
+    [
+      [direction * 0.38, 0.12, 0.42],
+      [direction * 0.08, 0.28, 0.48],
+      [-direction * 0.22, 0.46, 0.46],
+      [-direction * 0.42, 0.62, 0.36],
+    ],
+    [
+      [direction * 0.38, 0.02, 0.42],
+      [direction * 0.06, -0.14, 0.48],
+      [-direction * 0.22, -0.32, 0.46],
+      [-direction * 0.42, -0.58, 0.34],
+    ],
+    [
+      [direction * 0.32, -0.22, 0.4],
+      [direction * 0.02, -0.5, 0.46],
+      [-direction * 0.2, -0.72, 0.38],
+      [-direction * 0.3, -0.92, 0.24],
+    ],
+  ] satisfies [number, number, number][][]
+
+  const yellowBranches = [
+    [
+      [direction * 0.34, -0.1, 0.43],
+      [direction * 0.1, -0.4, 0.5],
+      [-direction * 0.08, -0.72, 0.42],
+      [-direction * 0.16, -1.0, 0.26],
+    ],
+    [
+      [direction * 0.34, 0.16, 0.42],
+      [direction * 0.06, 0.04, 0.5],
+      [-direction * 0.28, -0.06, 0.42],
+    ],
+  ] satisfies [number, number, number][][]
+
+  return (
+    <group>
+      {blueBranches.map((points, index) => (
+        <CurvedTube
+          key={`surface-blue-${index}-${direction}`}
+          points={points}
+          radius={index === 0 ? 0.018 : 0.014}
+          color="#2ea8ff"
+          emissive="#0f4f8d"
+          radialSegments={8}
+          segments={34}
+        />
+      ))}
+      {yellowBranches.map((points, index) => (
+        <CurvedTube
+          key={`surface-yellow-${index}-${direction}`}
+          points={points}
+          radius={0.016}
+          color="#f5c31f"
+          emissive="#8a5a00"
+          radialSegments={8}
+          segments={30}
+        />
+      ))}
+    </group>
+  )
+}
+
+function RenalVascularTree() {
+  return (
+    <group>
+      <CurvedTube points={[[0, 1.35, -0.2], [0, 0.5, -0.16], [0, -0.85, -0.1], [0, -1.5, -0.08]]} radius={0.075} color="#e21b24" emissive="#8f1119" radialSegments={28} segments={88} />
+      <CurvedTube points={[[0.18, 1.08, -0.34], [0.18, 0.2, -0.28], [0.18, -0.88, -0.2], [0.18, -1.52, -0.16]]} radius={0.082} color="#2387e8" emissive="#0f4f8d" radialSegments={28} segments={88} />
+      <CurvedTube points={[[0.02, 0.78, 0.02], [0.02, 0.08, 0.0], [0.02, -0.82, -0.02], [0.02, -1.45, -0.04]]} radius={0.052} color="#f6c21f" emissive="#8a5a00" radialSegments={20} segments={82} />
+
+      <CurvedTube points={[[-0.02, 0.18, -0.08], [-0.42, 0.13, 0.08], [-0.9, 0.08, 0.3]]} radius={0.04} color="#e21b24" emissive="#8f1119" segments={42} radialSegments={14} />
+      <CurvedTube points={[[0.02, 0.1, -0.08], [0.42, 0.05, 0.08], [0.9, 0.0, 0.3]]} radius={0.04} color="#e21b24" emissive="#8f1119" segments={42} radialSegments={14} />
+      <CurvedTube points={[[0.16, -0.02, -0.2], [-0.28, 0.02, 0.0], [-0.9, 0.08, 0.24]]} radius={0.05} color="#2387e8" emissive="#0f4f8d" segments={42} radialSegments={16} />
+      <CurvedTube points={[[0.2, -0.12, -0.2], [0.46, -0.06, 0.0], [0.9, 0.0, 0.24]]} radius={0.05} color="#2387e8" emissive="#0f4f8d" segments={42} radialSegments={16} />
+
+      <CurvedTube points={[[-0.82, -0.34, 0.22], [-0.68, -0.82, 0.12], [-0.38, -1.3, 0.02], [-0.2, -1.72, -0.02]]} radius={0.035} color="#f6c21f" emissive="#8a5a00" opacity={0.95} radialSegments={12} segments={52} />
+      <CurvedTube points={[[0.82, -0.38, 0.22], [0.68, -0.82, 0.12], [0.38, -1.3, 0.02], [0.2, -1.72, -0.02]]} radius={0.035} color="#f6c21f" emissive="#8a5a00" opacity={0.95} radialSegments={12} segments={52} />
+
+      {[
+        [[-0.76, 0.08, 0.3], [-0.98, 0.28, 0.34], [-1.18, 0.44, 0.28]],
+        [[-0.78, 0.02, 0.3], [-1.04, -0.12, 0.34], [-1.22, -0.3, 0.28]],
+        [[0.76, 0.02, 0.3], [1.0, 0.22, 0.34], [1.18, 0.38, 0.28]],
+        [[0.78, -0.04, 0.3], [1.04, -0.18, 0.34], [1.22, -0.36, 0.28]],
+      ].map((points, index) => (
+        <CurvedTube
+          key={`renal-blue-fan-${index}`}
+          points={points as [number, number, number][]}
+          radius={0.015}
+          color="#4fb9ff"
+          emissive="#0f4f8d"
+          radialSegments={8}
+          segments={24}
+        />
+      ))}
+
+      <mesh position={[0, -1.48, 0]} scale={[0.34, 0.2, 0.17]} castShadow receiveShadow>
+        <sphereGeometry args={[1, 36, 24]} />
+        <meshStandardMaterial color="#d9b2a3" roughness={0.68} metalness={0.02} transparent opacity={0.9} />
+      </mesh>
+    </group>
   )
 }
 
@@ -336,15 +493,18 @@ export function RealisticKidneyModel({
       <div className="relative w-full flex-1 bg-black rounded-lg overflow-hidden min-h-[400px]">
         <Canvas
           shadows
-          camera={{ position: [0, 0.5, 6], fov: 55 }}
+          camera={{ position: [0, 0.15, 5.8], fov: 52 }}
+          gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
           style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 1 }}
         >
-          {/* Éclairage */}
-          <ambientLight intensity={0.6} />
-          <directionalLight position={[5, 8, 5]} intensity={1.2} castShadow color="#ffffff" />
-          <directionalLight position={[-3, 4, -3]} intensity={0.6} color="#ffffff" />
-          <pointLight position={[0, 2, 4]} intensity={0.8} color="#ffffff" />
-          <spotLight position={[0, 10, 0]} angle={0.4} penumbra={1} intensity={1.5} castShadow />
+          <color attach="background" args={["#03070d"]} />
+          {/* Éclairage glossy type modèle anatomique */}
+          <ambientLight intensity={0.22} />
+          <hemisphereLight args={["#d6f6ff", "#160306", 0.42]} />
+          <directionalLight position={[4.5, 6.5, 4.5]} intensity={1.8} castShadow color="#fff1ea" />
+          <directionalLight position={[-4, 2.5, -2.8]} intensity={0.8} color="#7fc8ff" />
+          <pointLight position={[-1.4, 1.8, 3.8]} intensity={1.2} color="#ffffff" />
+          <spotLight position={[0.5, 7, 1.6]} angle={0.42} penumbra={0.8} intensity={2.4} castShadow />
 
           {/* Modèle des reins */}
           {modelPath ? (
@@ -440,12 +600,3 @@ export function RealisticKidneyModel({
     </div>
   )
 }
-
-
-
-
-
-
-
-
-
