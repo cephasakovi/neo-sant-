@@ -19,8 +19,8 @@ const generateData = (timeFilter: TimeFilter, imcReduction: number, pressureRedu
   const data = []
   for (let i = 0; i <= years; i++) {
     const year = i === 0 ? "Actuel" : `T+${i}`
-    const baseCurrent = 15 + i * (68 - 15) / years
-    const baseOptimal = 15 + i * (40 - 15) / years
+    const baseCurrent = 16 + i * (68 - 16) / years
+    const baseOptimal = 14 + i * (40 - 14) / years
 
     // Ajuster selon les simulations
     const optimalAdjusted =
@@ -46,82 +46,78 @@ export function RiskTrajectoryChartEnhanced({ timeFilter, large = false }: RiskT
     [timeFilter, imcReduction, pressureReduction, activityIncrease]
   )
 
-  const height = large ? 400 : 200
-
   return (
-    <div className="space-y-4">
-      {/* Graphique Principal */}
-      <div className={`${large ? "h-[400px]" : "h-[200px]"}`}>
+    <div className="space-y-5">
+      <div className={`${large ? "h-[400px]" : "h-[235px]"}`}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1a2332" opacity={0.3} />
+          <LineChart data={data} margin={{ top: 12, right: 18, left: -4, bottom: 8 }}>
+            <CartesianGrid strokeDasharray="3 8" stroke="#253243" opacity={0.28} vertical={false} />
             <XAxis
               dataKey="year"
-              stroke="#60a5fa"
+              stroke="#496170"
               fontSize={11}
               tickLine={false}
-              tick={{ fill: "#94a3b8" }}
+              axisLine={{ stroke: "#5adfd7", opacity: 0.65 }}
+              tick={{ fill: "#9fb1ba" }}
               style={{ fontFamily: "Inter, sans-serif" }}
             />
             <YAxis
-              stroke="#60a5fa"
+              stroke="#496170"
               fontSize={11}
               tickLine={false}
-              tick={{ fill: "#94a3b8" }}
+              axisLine={{ stroke: "#5adfd7", opacity: 0.65 }}
+              tick={{ fill: "#9fb1ba" }}
               label={{
                 value: "Risque MACE (%)",
                 angle: -90,
                 position: "insideLeft",
-                style: { fontSize: 11, fill: "#94a3b8", fontFamily: "Inter, sans-serif" },
+                style: { fontSize: 11, fill: "#9fb1ba", fontFamily: "Inter, sans-serif" },
               }}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0f1624",
-                border: "1px solid #1a2332",
+                backgroundColor: "#07111d",
+                border: "1px solid rgba(90,223,215,0.2)",
                 borderRadius: "8px",
                 fontSize: "12px",
                 color: "#ffffff",
                 fontFamily: "Inter, sans-serif",
+                boxShadow: "0 18px 44px rgba(0,0,0,0.35)",
               }}
-              labelStyle={{ color: "#60a5fa", marginBottom: "4px" }}
+              labelStyle={{ color: "#5adfd7", marginBottom: "4px" }}
             />
-            {/* Ligne de référence pour le curseur temporel */}
             {timeCursor !== null && (
               <ReferenceLine
                 x={data[timeCursor]?.year}
-                stroke="#60a5fa"
+                stroke="#5adfd7"
                 strokeDasharray="2 2"
                 strokeWidth={2}
                 opacity={0.6}
               />
             )}
-            {/* Courbe Actuelle (Rouge/Orange) */}
             <Line
               type="monotone"
               dataKey="current"
-              stroke="#ef4444"
+              stroke="#41d7cf"
               strokeWidth={large ? 3 : 2}
               name="Risque Actuel"
-              dot={{ fill: "#ef4444", r: large ? 4 : 3 }}
+              dot={{ fill: "#41d7cf", stroke: "#12333d", strokeWidth: 2, r: large ? 4 : 5 }}
               activeDot={{ r: large ? 6 : 4 }}
             />
-            {/* Courbe Optimale (Vert) */}
             <Line
               type="monotone"
               dataKey="optimal"
-              stroke="#10b981"
+              stroke="#617886"
               strokeWidth={large ? 3 : 2}
               name="Risque Cible"
-              dot={{ fill: "#10b981", r: large ? 4 : 3 }}
+              dot={{ fill: "#617886", stroke: "#0b1622", strokeWidth: 2, r: large ? 4 : 5 }}
               activeDot={{ r: large ? 6 : 4 }}
-              strokeDasharray="5 5"
+              opacity={0.9}
             />
           </LineChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Curseur Temporel (uniquement pour la vue large) */}
       {large && (
         <div className="space-y-2 pt-2 border-t border-[#1a2332]">
           <div className="flex items-center justify-between text-xs">
@@ -150,18 +146,16 @@ export function RiskTrajectoryChartEnhanced({ timeFilter, large = false }: RiskT
         </div>
       )}
 
-      {/* Légende */}
-      <div className="flex items-center gap-6 text-xs pt-2">
+      <div className="flex items-center justify-center gap-8 pt-2 text-sm">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-0.5 bg-[#ef4444]" />
-          <span className="text-cyan-400/70">Actuel</span>
+          <div className="h-0.5 w-6 bg-[#41d7cf]" />
+          <span className="text-[#7fded8]/80">Actuel</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-0.5 bg-[#10b981]" style={{ borderTop: "1px dashed" }} />
-          <span className="text-cyan-400/70">Cible</span>
+          <div className="h-0.5 w-6 bg-[#617886]" />
+          <span className="text-[#7fded8]/80">Cible</span>
         </div>
       </div>
     </div>
   )
 }
-
