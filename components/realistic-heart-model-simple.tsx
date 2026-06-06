@@ -77,6 +77,9 @@ const pipelineStages = [
   },
 ]
 
+const statusBadgeClass =
+  "min-h-8 max-w-full justify-start rounded-md border bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm backdrop-blur-none whitespace-normal"
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max)
 }
@@ -1124,39 +1127,35 @@ export function RealisticHeartModel({
         </Canvas>
 
         {/* Overlay data indicators - pointer-events-none pour ne pas bloquer le zoom */}
-        <div className="absolute top-4 left-4 space-y-2 pointer-events-none z-10">
-          <Badge variant="outline" className="bg-card/80 backdrop-blur-sm border-primary text-primary">
-            <div className="w-2 h-2 rounded-full bg-primary animate-pulse mr-2" />
+        <div className="absolute left-4 right-4 top-4 z-10 flex flex-wrap gap-2 pointer-events-none">
+          <Badge variant="outline" className={`${statusBadgeClass} border-cyan-500 text-cyan-800`}>
+            <div className="h-2 w-2 shrink-0 rounded-full bg-cyan-600 animate-pulse" />
             FC: {heartRate.toFixed(0)} BPM
           </Badge>
-          <Badge variant="outline" className="bg-card/80 backdrop-blur-sm border-warning text-warning">
+          <Badge variant="outline" className={`${statusBadgeClass} border-amber-400 text-amber-700`}>
             PA: {physiology.systolicPressure}/{physiology.diastolicPressure} mmHg
           </Badge>
-          <Badge variant="outline" className="bg-orange-500/15 backdrop-blur-sm border-orange-400 text-orange-200">
+          <Badge variant="outline" className={`${statusBadgeClass} border-orange-300 text-orange-700`}>
             Sel: {physiology.saltLoad.toFixed(0)}% | RVP x{physiology.peripheralResistance.toFixed(2)}
           </Badge>
-          <Badge variant="outline" className="bg-emerald-500/15 backdrop-blur-sm border-emerald-500 text-emerald-700">
+          <Badge variant="outline" className={`${statusBadgeClass} border-emerald-500 text-emerald-700`}>
             Traitement: {physiology.treatmentDose.toFixed(0)}% | effet {physiology.medicationResponse.toFixed(0)}%
           </Badge>
+          {riskZones.map((zone, index) => (
+            <Badge
+              key={index}
+              variant="outline"
+              className={`${statusBadgeClass} border-red-400 text-red-700`}
+            >
+              {zone.name}: {zone.riskLevel}%
+            </Badge>
+          ))}
         </div>
 
         <div
           className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(circle_at_50%_45%,transparent_34%,rgba(15,23,42,0.88)_100%)] transition-opacity"
           style={{ opacity: darkeningOpacity }}
         />
-
-        {/* Risk indicators - pointer-events-none pour ne pas bloquer le zoom */}
-        <div className="absolute top-4 right-4 space-y-2 pointer-events-none z-10">
-          {riskZones.map((zone, index) => (
-            <Badge
-              key={index}
-              variant="outline"
-              className="bg-destructive/20 backdrop-blur-sm border-destructive text-destructive"
-            >
-              {zone.name}: {zone.riskLevel}%
-            </Badge>
-          ))}
-        </div>
 
         <div className="absolute bottom-4 left-4 right-4 z-10 grid gap-2 pointer-events-none sm:grid-cols-3">
           <ModelLayerBadge label="Atlas -> DICOM" value="segmentation IA" tone="cyan" />
@@ -1319,15 +1318,15 @@ function SimulationGauge({
 
 function ModelLayerBadge({ label, value, tone }: { label: string; value: string; tone: "cyan" | "blue" | "violet" }) {
   const toneClass = {
-    cyan: "border-cyan-400/40 bg-cyan-500/10 text-cyan-100",
-    blue: "border-blue-400/40 bg-blue-500/10 text-blue-100",
-    violet: "border-violet-400/40 bg-violet-500/10 text-violet-100",
+    cyan: "border-cyan-300 bg-cyan-50 text-cyan-900",
+    blue: "border-blue-300 bg-blue-50 text-blue-900",
+    violet: "border-violet-300 bg-violet-50 text-violet-900",
   }[tone]
 
   return (
-    <div className={`rounded-md border px-3 py-2 backdrop-blur-sm ${toneClass}`}>
-      <p className="text-[10px] uppercase tracking-normal opacity-70">{label}</p>
-      <p className="text-xs font-semibold">{value}</p>
+    <div className={`rounded-md border px-3 py-2 shadow-sm ${toneClass}`}>
+      <p className="text-[10px] uppercase tracking-normal opacity-80">{label}</p>
+      <p className="text-xs font-semibold leading-snug">{value}</p>
     </div>
   )
 }

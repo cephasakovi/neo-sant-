@@ -136,11 +136,11 @@ export function NeoSanteDashboard() {
             <div className="flex items-center gap-4">
               <img
                 src="/logo.png"
-                alt="Logo NEO-SANTÉ"
+                alt="Logo Medical Twin"
                 className="h-14 w-14 rounded-lg object-contain"
               />
               <div>
-                <h1 className="text-xl font-semibold tracking-wide text-white">NEO-SANTÉ</h1>
+                <h1 className="text-xl font-semibold tracking-wide text-white">Medical Twin</h1>
                 <p className="mt-1 text-sm font-medium text-[#33c5bf]/80">Jumeau Numérique</p>
               </div>
             </div>

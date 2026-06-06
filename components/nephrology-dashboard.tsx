@@ -34,9 +34,9 @@ export function NephrologyDashboard() {
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <img src="/logo.png" alt="Logo NEO-SANTÉ" className="h-8 w-8 rounded-md object-contain" />
+              <img src="/logo.png" alt="Logo Medical Twin" className="h-8 w-8 rounded-md object-contain" />
               <div>
-                <h1 className="text-xl font-bold text-foreground">NEO-SANTÉ</h1>
+                <h1 className="text-xl font-bold text-foreground">Medical Twin</h1>
                 <p className="text-xs text-muted-foreground">Jumeau Néphrologique</p>
               </div>
             </div>
@@ -154,7 +154,7 @@ export function NephrologyDashboard() {
 
           {/* Right Panel - Recommendations & Actions */}
           <div className="col-span-12 lg:col-span-3 space-y-6">
-            <Card className="p-6 border-border bg-card/50 backdrop-blur-sm">
+            <Card className="p-4 border-border bg-card/50 backdrop-blur-sm">
               <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                 <div className="w-1 h-4 bg-primary rounded-full" />
                 Score de Santé Rénale
@@ -162,7 +162,7 @@ export function NephrologyDashboard() {
               <HealthScoreWidget />
             </Card>
 
-            <Card className="p-6 border-border bg-card/50 backdrop-blur-sm">
+            <Card className="p-4 border-border bg-card/50 backdrop-blur-sm">
               <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                 <div className="w-1 h-4 bg-primary rounded-full" />
                 Recommandations
@@ -170,7 +170,7 @@ export function NephrologyDashboard() {
               <RecommendationsPanel />
             </Card>
 
-            <Card className="p-6 border-border bg-card/50 backdrop-blur-sm">
+            <Card className="p-4 border-border bg-card/50 backdrop-blur-sm">
               <h2 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
                 <div className="w-1 h-4 bg-primary rounded-full" />
                 Activité Récente
@@ -183,9 +183,6 @@ export function NephrologyDashboard() {
     </div>
   )
 }
-
-
-
 
 
 

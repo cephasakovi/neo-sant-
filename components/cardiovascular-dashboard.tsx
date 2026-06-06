@@ -32,9 +32,9 @@ export function CardiovascularDashboard() {
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <img src="/logo.png" alt="Logo NEO-SANTÉ" className="h-8 w-8 rounded-md object-contain" />
+              <img src="/logo.png" alt="Logo Medical Twin" className="h-8 w-8 rounded-md object-contain" />
               <div>
-                <h1 className="text-xl font-bold text-foreground">NEO-SANTÉ</h1>
+                <h1 className="text-xl font-bold text-foreground">Medical Twin</h1>
                 <p className="text-xs text-muted-foreground">Jumeau Cardiovasculaire</p>
               </div>
             </div>

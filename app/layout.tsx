@@ -8,7 +8,7 @@ const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "NEO-SANTÉ | Jumeau Cardiovasculaire",
+  title: "Medical Twin | Jumeau Cardiovasculaire",
   description: "Tableau de bord avancé de prédiction cardiovasculaire par jumeau numérique",
   generator: "v0.app",
   icons: {

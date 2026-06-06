@@ -58,14 +58,14 @@ export function RecommendationsPanel() {
   return (
     <div className="space-y-4">
       {/* Impact Summary */}
-      <div className="p-4 bg-gradient-to-r from-success/20 to-primary/20 border border-success/30 rounded-lg">
-        <div className="flex items-center gap-2 mb-2">
-          <TrendingDown className="w-5 h-5 text-success" />
-          <span className="text-sm font-semibold text-foreground">Réduction Potentielle</span>
+      <div className="rounded-lg border border-success/30 bg-gradient-to-r from-success/20 to-primary/20 p-4">
+        <div className="mb-3 flex items-center justify-center gap-2 text-center">
+          <TrendingDown className="h-5 w-5 shrink-0 text-success" />
+          <span className="text-sm font-semibold leading-tight text-foreground">Réduction Potentielle</span>
         </div>
-        <div className="flex items-baseline gap-2">
-          <span className="text-3xl font-bold text-success">-{totalImpact}%</span>
-          <span className="text-xs text-muted-foreground">du risque cardiovasculaire</span>
+        <div className="mx-auto grid max-w-[13rem] grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+          <span className="text-3xl font-bold leading-none text-success">-{totalImpact}%</span>
+          <span className="text-xs leading-snug text-muted-foreground">du risque cardiovasculaire</span>
         </div>
         <Progress value={totalImpact} className="mt-2 h-2" />
       </div>
@@ -83,42 +83,44 @@ export function RecommendationsPanel() {
           return (
             <div
               key={rec.id}
-              className={`p-4 rounded-lg border ${colors.border} ${colors.bg} hover:scale-[1.02] transition-all group`}
+              className={`rounded-lg border ${colors.border} ${colors.bg} p-4 transition-all hover:scale-[1.02] group`}
             >
-              <div className="flex items-start gap-3">
-                <div className={`p-2 rounded-lg ${colors.bg}`}>
-                  <Icon className={`w-4 h-4 ${colors.text}`} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-sm font-semibold text-foreground">{rec.title}</h3>
-                    <Badge variant="outline" className={`text-xs ${colors.border} ${colors.text}`}>
-                      {rec.priority === "critical" ? "URGENT" : rec.priority === "high" ? "Prioritaire" : "Conseillé"}
-                    </Badge>
+              <div className="space-y-3">
+                <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-3">
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${colors.bg}`}>
+                  <Icon className={`h-5 w-5 ${colors.text}`} />
                   </div>
-
-                  <p className="text-xs text-muted-foreground mb-2">{rec.description}</p>
-
-                  <div className="flex items-center gap-4 mb-2">
-                    <div className="flex items-center gap-1">
-                      <TrendingDown className="w-3 h-3 text-success" />
-                      <span className="text-xs font-medium text-success">{rec.impact}</span>
+                  <div className="min-w-0 space-y-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h3 className="min-w-0 text-sm font-semibold leading-snug text-foreground">{rec.title}</h3>
+                      <Badge variant="outline" className={`min-h-7 px-3 text-xs ${colors.border} ${colors.text}`}>
+                        {rec.priority === "critical" ? "URGENT" : rec.priority === "high" ? "Prioritaire" : "Conseillé"}
+                      </Badge>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Target className="w-3 h-3 text-primary" />
-                      <span className="text-xs text-muted-foreground">{rec.target}</span>
-                    </div>
+
+                    <p className="text-xs leading-snug text-muted-foreground">{rec.description}</p>
                   </div>
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className={`h-7 text-xs ${colors.text} ${colors.border} group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary`}
-                  >
-                    {rec.action}
-                    <ChevronRight className="w-3 h-3 ml-1" />
-                  </Button>
                 </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  <div className="flex min-w-0 items-center justify-center gap-1.5 rounded-md bg-background/45 px-2 py-2 text-center">
+                    <TrendingDown className="h-3 w-3 shrink-0 text-success" />
+                    <span className="text-xs font-medium leading-snug text-success">{rec.impact}</span>
+                  </div>
+                  <div className="flex min-w-0 items-center justify-center gap-1.5 rounded-md bg-background/45 px-2 py-2 text-center">
+                    <Target className="h-3 w-3 shrink-0 text-primary" />
+                    <span className="text-xs leading-snug text-muted-foreground">{rec.target}</span>
+                  </div>
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={`h-10 w-full justify-center text-xs ${colors.text} ${colors.border} group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary`}
+                >
+                  {rec.action}
+                  <ChevronRight className="ml-1 h-3 w-3" />
+                </Button>
               </div>
             </div>
           )
@@ -126,21 +128,21 @@ export function RecommendationsPanel() {
       </div>
 
       {/* Monitoring Schedule */}
-      <div className="p-3 bg-secondary/50 border border-border rounded-lg">
+      <div className="rounded-lg border border-border bg-secondary/50 p-3">
         <div className="flex items-center gap-2 mb-2">
           <AlertCircle className="w-4 h-4 text-warning" />
           <span className="text-xs font-semibold text-foreground">Suivi Recommandé</span>
         </div>
-        <ul className="space-y-1 text-xs text-muted-foreground">
-          <li>• Contrôle lipidique: 6 semaines</li>
-          <li>• Surveillance PA: Hebdomadaire</li>
-          <li>• Réévaluation complète: 3 mois</li>
+        <ul className="space-y-1 text-xs leading-snug text-muted-foreground">
+          <li className="pl-3 -indent-3">• Contrôle lipidique: 6 semaines</li>
+          <li className="pl-3 -indent-3">• Surveillance PA: Hebdomadaire</li>
+          <li className="pl-3 -indent-3">• Réévaluation complète: 3 mois</li>
         </ul>
       </div>
 
-      <Button variant="outline" className="w-full bg-transparent" size="sm">
-        Générer Plan Thérapeutique Complet
-        <ChevronRight className="w-4 h-4 ml-2" />
+      <Button variant="outline" className="h-auto min-h-10 w-full whitespace-normal bg-transparent px-3 py-2 text-center leading-snug" size="sm">
+        <span>Générer Plan Thérapeutique Complet</span>
+        <ChevronRight className="ml-2 h-4 w-4 shrink-0" />
       </Button>
     </div>
   )

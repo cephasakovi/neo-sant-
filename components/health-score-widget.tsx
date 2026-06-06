@@ -45,8 +45,8 @@ export function HealthScoreWidget() {
       </div>
 
       {/* Status Badge */}
-      <div className="flex items-center justify-center gap-2">
-        <Badge variant="outline" className={`border-${scoreColor} text-${scoreColor}`}>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Badge variant="outline" className={`min-h-8 justify-center rounded-md border-${scoreColor} px-3 text-center text-${scoreColor}`}>
           Niveau de Risque Modéré
         </Badge>
         <div className="flex items-center gap-1 text-xs text-success">
@@ -56,33 +56,33 @@ export function HealthScoreWidget() {
       </div>
 
       {/* Metrics */}
-      <div className="space-y-3 pt-4 border-t border-border">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">Santé Cardiovasculaire</span>
-          <div className="flex items-center gap-2">
-            <div className="w-24 h-1.5 bg-secondary rounded-full overflow-hidden">
+      <div className="space-y-4 pt-4 border-t border-border">
+        <div className="grid grid-cols-[6.25rem_minmax(4.5rem,1fr)2rem] items-center gap-2">
+          <span className="text-xs leading-snug text-muted-foreground">Santé Cardiovasculaire</span>
+          <div className="flex items-center">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
               <div className="h-full bg-warning" style={{ width: "68%" }} />
             </div>
-            <span className="text-xs text-foreground font-medium">68%</span>
           </div>
+          <span className="text-right text-xs font-medium text-foreground">68%</span>
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">Compliance Thérapeutique</span>
-          <div className="flex items-center gap-2">
-            <div className="w-24 h-1.5 bg-secondary rounded-full overflow-hidden">
+        <div className="grid grid-cols-[6.25rem_minmax(4.5rem,1fr)2rem] items-center gap-2">
+          <span className="text-xs leading-snug text-muted-foreground">Compliance Thérapeutique</span>
+          <div className="flex items-center">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
               <div className="h-full bg-success" style={{ width: "85%" }} />
             </div>
-            <span className="text-xs text-foreground font-medium">85%</span>
           </div>
+          <span className="text-right text-xs font-medium text-foreground">85%</span>
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">Contrôle des Facteurs</span>
-          <div className="flex items-center gap-2">
-            <div className="w-24 h-1.5 bg-secondary rounded-full overflow-hidden">
+        <div className="grid grid-cols-[6.25rem_minmax(4.5rem,1fr)2rem] items-center gap-2">
+          <span className="text-xs leading-snug text-muted-foreground">Contrôle des Facteurs</span>
+          <div className="flex items-center">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
               <div className="h-full bg-warning" style={{ width: "72%" }} />
             </div>
-            <span className="text-xs text-foreground font-medium">72%</span>
           </div>
+          <span className="text-right text-xs font-medium text-foreground">72%</span>
         </div>
       </div>
     </div>

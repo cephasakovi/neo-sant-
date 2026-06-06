@@ -51,20 +51,20 @@ export function ActivityFeed() {
         return (
           <div
             key={activity.id}
-            className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
+            className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 rounded-lg bg-secondary/30 p-3 transition-colors hover:bg-secondary/50"
           >
-            <div className={`p-2 rounded-lg bg-${activity.color}/20 shrink-0`}>
-              <Icon className={`w-4 h-4 text-${activity.color}`} />
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-${activity.color}/20`}>
+              <Icon className={`h-4 w-4 text-${activity.color}`} />
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <h4 className="text-sm font-medium text-foreground">{activity.title}</h4>
-                <Badge variant="outline" className="text-xs">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h4 className="min-w-0 text-sm font-medium leading-snug text-foreground">{activity.title}</h4>
+                <Badge variant="outline" className="min-h-6 px-2 text-xs">
                   {activity.type === "iot" ? "IoT" : activity.type === "lab" ? "Labo" : "Système"}
                 </Badge>
               </div>
-              <p className="text-xs text-muted-foreground mb-1">{activity.description}</p>
-              <p className="text-xs text-muted-foreground/60">{activity.time}</p>
+              <p className="text-xs leading-snug text-muted-foreground">{activity.description}</p>
+              <p className="text-xs leading-snug text-muted-foreground/60">{activity.time}</p>
             </div>
           </div>
         )
