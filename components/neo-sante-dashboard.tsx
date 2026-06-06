@@ -134,11 +134,11 @@ export function NeoSanteDashboard() {
         <div className="flex h-full flex-col px-6 py-7">
           <div className="mb-12 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="relative h-14 w-14">
-                <div className="absolute left-1 top-1 h-8 w-8 rounded-full border-[5px] border-[#35d6ca]" />
-                <div className="absolute bottom-1 right-1 h-8 w-8 rounded-full border-[5px] border-[#1687bd]" />
-                <div className="absolute left-0 top-9 h-2 w-10 -rotate-45 rounded-full bg-[#35d6ca]" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="Logo NEO-SANTÉ"
+                className="h-14 w-14 rounded-lg object-contain"
+              />
               <div>
                 <h1 className="text-xl font-semibold tracking-wide text-white">NEO-SANTÉ</h1>
                 <p className="mt-1 text-sm font-medium text-[#33c5bf]/80">Jumeau Numérique</p>

@@ -9,7 +9,7 @@ import { HealthScoreWidget } from "@/components/health-score-widget"
 import { ActivityFeed } from "@/components/activity-feed"
 import { XAIContributionWidget } from "@/components/xai-contribution-widget"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Activity, Bell, Settings, User, Droplets } from "lucide-react"
+import { Bell, Settings, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 
@@ -34,9 +34,7 @@ export function NephrologyDashboard() {
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                <Droplets className="w-5 h-5 text-primary-foreground" />
-              </div>
+              <img src="/logo.png" alt="Logo NEO-SANTÉ" className="h-8 w-8 rounded-md object-contain" />
               <div>
                 <h1 className="text-xl font-bold text-foreground">NEO-SANTÉ</h1>
                 <p className="text-xs text-muted-foreground">Jumeau Néphrologique</p>
@@ -185,8 +183,6 @@ export function NephrologyDashboard() {
     </div>
   )
 }
-
-
 
 
 
