@@ -8,7 +8,7 @@ import { Heart3DVisualization } from "@/components/heart-3d-visualization"
 const RealisticHeartModel = dynamic(() => import("@/components/realistic-heart-model-simple").then((mod) => ({ default: mod.RealisticHeartModel })), {
   ssr: false,
   loading: () => (
-    <div className="relative aspect-square bg-black rounded-lg overflow-hidden flex items-center justify-center">
+    <div className="relative aspect-square overflow-hidden rounded-lg bg-[linear-gradient(180deg,#f8fdff,#e2f3f7)] flex items-center justify-center">
       <div className="text-muted-foreground">Chargement du modèle 3D...</div>
     </div>
   ),

@@ -4,48 +4,44 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* NEO-SANTÉ High-Tech Theme - Bleu marine, Cyan, Blanc pur */
-  /* Fond sombre pour réduire la fatigue visuelle */
-  --background: #0a0e1a;
-  --foreground: #ffffff;
-  --card: #0f1624;
-  --card-foreground: #ffffff;
-  --popover: #0f1624;
-  --popover-foreground: #ffffff;
-  /* Cyan/Bleu pour la confiance et la clarté */
-  --primary: #06b6d4;
-  --primary-foreground: #0a0e1a;
-  --secondary: #1a2332;
-  --secondary-foreground: #ffffff;
-  --muted: #1a2332;
-  --muted-foreground: #94a3b8;
-  --accent: #06b6d4;
-  --accent-foreground: #0a0e1a;
-  /* Couleurs vives pour alertes */
-  --destructive: #ef4444;
+  /* NEO-SANTE light clinical theme */
+  --background: #f6fbfc;
+  --foreground: #102033;
+  --card: #ffffff;
+  --card-foreground: #102033;
+  --popover: #ffffff;
+  --popover-foreground: #102033;
+  --primary: #0891b2;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f4f7;
+  --secondary-foreground: #143044;
+  --muted: #edf5f7;
+  --muted-foreground: #5b7182;
+  --accent: #d9f2f5;
+  --accent-foreground: #0f5870;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --success: #10b981;
+  --success: #059669;
   --success-foreground: #ffffff;
-  --warning: #fbbf24;
-  --warning-foreground: #0a0e1a;
-  --border: #1a2332;
-  --input: #1a2332;
-  --ring: #06b6d4;
-  /* Chart colors - Cyan/Blue palette */
-  --chart-1: #06b6d4;
-  --chart-2: #3b82f6;
-  --chart-3: #10b981;
-  --chart-4: #ef4444;
-  --chart-5: #fbbf24;
+  --warning: #d97706;
+  --warning-foreground: #ffffff;
+  --border: #d7e7ec;
+  --input: #d7e7ec;
+  --ring: #0891b2;
+  --chart-1: #0891b2;
+  --chart-2: #2563eb;
+  --chart-3: #059669;
+  --chart-4: #dc2626;
+  --chart-5: #d97706;
   --radius: 0.5rem;
-  --sidebar: #0f1624;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #06b6d4;
-  --sidebar-primary-foreground: #0a0e1a;
-  --sidebar-accent: #1a2332;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1a2332;
-  --sidebar-ring: #06b6d4;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #102033;
+  --sidebar-primary: #0891b2;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8f4f7;
+  --sidebar-accent-foreground: #143044;
+  --sidebar-border: #d7e7ec;
+  --sidebar-ring: #0891b2;
 }
 
 .dark {
@@ -163,9 +159,56 @@
 }
 
 .grid-pattern {
-  background-image: linear-gradient(to right, #1a2332 1px, transparent 1px),
-    linear-gradient(to bottom, #1a2332 1px, transparent 1px);
+  background-image: linear-gradient(to right, rgba(8, 145, 178, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 145, 178, 0.09) 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+.neo-light-theme {
+  background: #f6fbfc;
+  color: #102033;
+}
+
+.neo-light-theme [class*="bg-[#070c14]"],
+.neo-light-theme [class*="bg-[#08101b]"],
+.neo-light-theme [class*="bg-[#07101b]"],
+.neo-light-theme [class*="bg-[#0a1421]"],
+.neo-light-theme [class*="bg-[#06101b]"],
+.neo-light-theme [class*="bg-[#07111d]"],
+.neo-light-theme [class*="bg-[#0b1b27]"] {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.neo-light-theme [class*="bg-black"] {
+  background-color: rgba(226, 243, 247, 0.72) !important;
+}
+
+.neo-light-theme [class*="text-white"] {
+  color: #102033 !important;
+}
+
+.neo-light-theme [class*="text-[#bffaf5]"],
+.neo-light-theme [class*="text-[#80eee7]"],
+.neo-light-theme [class*="text-[#86f4ed]"],
+.neo-light-theme [class*="text-[#9dece7]"] {
+  color: #0f6f84 !important;
+}
+
+.neo-light-theme [class*="border-cyan-200"],
+.neo-light-theme [class*="border-white"] {
+  border-color: rgba(8, 145, 178, 0.18) !important;
+}
+
+.neo-light-theme input,
+.neo-light-theme textarea,
+.neo-light-theme select {
+  background-color: rgba(255, 255, 255, 0.86) !important;
+  color: #102033 !important;
+}
+
+.neo-light-theme input::placeholder,
+.neo-light-theme textarea::placeholder {
+  color: #6b8191;
 }
 
 /* High-tech glow effects */

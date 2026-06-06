@@ -22,6 +22,7 @@ interface RealisticKidneyModelProps {
   creatinine?: number // Créatinine sérique
   riskZones?: RiskZone[]
   modelPath?: string
+  treatmentDose?: number
 }
 
 function createOrganicTexture(palette: string[], options: { fiber?: boolean; speckles?: number } = {}) {
@@ -71,6 +72,10 @@ function createOrganicTexture(palette: string[], options: { fiber?: boolean; spe
   texture.needsUpdate = true
 
   return texture
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max)
 }
 
 function useKidneyTextures() {
@@ -454,22 +459,45 @@ export function RealisticKidneyModel({
     { name: "Filtration", position: [1.2, 0.3, 0.2] as [number, number, number], riskLevel: 55, color: "#f97316" },
   ],
   modelPath,
+  treatmentDose = 36,
 }: RealisticKidneyModelProps) {
   const [rotation, setRotation] = useState(1)
   const [isPlaying, setIsPlaying] = useState(true)
   const [isMounted, setIsMounted] = useState(false)
+  const [interactiveTreatmentDose, setInteractiveTreatmentDose] = useState(treatmentDose)
 
   useEffect(() => {
     setIsMounted(true)
   }, [])
 
+  const renalSimulation = useMemo(() => {
+    const dose = clamp(interactiveTreatmentDose, 0, 100)
+    const doseRatio = dose / 100
+    const baselineDamage = clamp((90 - gfr) / 70 + Math.max(creatinine - 1.1, 0) / 2.2, 0, 1)
+    const treatmentResponse = clamp(doseRatio * (1 - baselineDamage * 0.32), 0, 0.9)
+    const effectiveGfr = clamp(gfr + treatmentResponse * 13 - baselineDamage * 3, 5, 125)
+    const effectiveCreatinine = clamp(creatinine - treatmentResponse * 0.32 + baselineDamage * 0.08, 0.5, 6)
+    const severityScore = clamp(18 + baselineDamage * 72 - treatmentResponse * 24, 4, 96)
+
+    return {
+      dose,
+      treatmentResponse,
+      effectiveGfr,
+      effectiveCreatinine,
+      severityScore,
+      proteinuria: clamp(0.15 + baselineDamage * 1.1 - treatmentResponse * 0.35, 0.05, 1.8),
+      urinaryVolume: clamp(1.8 - baselineDamage * 0.6 + treatmentResponse * 0.22, 0.7, 2.3),
+    }
+  }, [creatinine, gfr, interactiveTreatmentDose])
+
   // Animation basée sur le débit de filtration (plus lent que le cœur)
-  const animationSpeed = (gfr / 60) * 0.5 * Math.PI
+  const animationSpeed = (renalSimulation.effectiveGfr / 60) * 0.5 * Math.PI
+  const darkeningOpacity = clamp((renalSimulation.severityScore - 44) / 100, 0, 0.42)
 
   if (!isMounted) {
     return (
       <div className="space-y-4">
-        <div className="relative aspect-square bg-black rounded-lg overflow-hidden flex items-center justify-center">
+        <div className="relative aspect-square overflow-hidden rounded-lg bg-[linear-gradient(180deg,#f8fdff,#e2f3f7)] flex items-center justify-center">
           <div className="text-muted-foreground">Chargement du modèle 3D...</div>
         </div>
       </div>
@@ -486,25 +514,25 @@ export function RealisticKidneyModel({
     return { stage: "G5", label: "Insuffisance", color: "#dc2626" }
   }
 
-  const ckdStage = getCKDStage(gfr)
+  const ckdStage = getCKDStage(renalSimulation.effectiveGfr)
 
   return (
     <div className="space-y-2 h-full flex flex-col">
-      <div className="relative w-full flex-1 bg-black rounded-lg overflow-hidden min-h-[400px]">
+      <div className="relative w-full flex-1 overflow-hidden rounded-lg bg-[linear-gradient(180deg,#f8fdff,#e2f3f7)] min-h-[400px]">
         <Canvas
           shadows
           camera={{ position: [0, 0.15, 5.8], fov: 52 }}
           gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
           style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 1 }}
         >
-          <color attach="background" args={["#03070d"]} />
+          <color attach="background" args={["#f4fbfd"]} />
           {/* Éclairage glossy type modèle anatomique */}
-          <ambientLight intensity={0.22} />
-          <hemisphereLight args={["#d6f6ff", "#160306", 0.42]} />
-          <directionalLight position={[4.5, 6.5, 4.5]} intensity={1.8} castShadow color="#fff1ea" />
-          <directionalLight position={[-4, 2.5, -2.8]} intensity={0.8} color="#7fc8ff" />
-          <pointLight position={[-1.4, 1.8, 3.8]} intensity={1.2} color="#ffffff" />
-          <spotLight position={[0.5, 7, 1.6]} angle={0.42} penumbra={0.8} intensity={2.4} castShadow />
+          <ambientLight intensity={0.62} />
+          <hemisphereLight args={["#ffffff", "#c9e7ee", 0.78]} />
+          <directionalLight position={[4.5, 6.5, 4.5]} intensity={1.4} castShadow color="#ffffff" />
+          <directionalLight position={[-4, 2.5, -2.8]} intensity={0.55} color="#b7ecff" />
+          <pointLight position={[-1.4, 1.8, 3.8]} intensity={0.8} color="#ffffff" />
+          <spotLight position={[0.5, 7, 1.6]} angle={0.42} penumbra={0.8} intensity={1.35} castShadow />
 
           {/* Modèle des reins */}
           {modelPath ? (
@@ -545,13 +573,16 @@ export function RealisticKidneyModel({
         </Canvas>
 
         {/* Overlay data indicators */}
-        <div className="absolute top-4 left-4 space-y-2 pointer-events-none z-0">
+        <div className="absolute top-4 left-4 space-y-2 pointer-events-none z-10">
           <Badge variant="outline" className="bg-card/80 backdrop-blur-sm border-primary text-primary">
             <div className="w-2 h-2 rounded-full bg-primary animate-pulse mr-2" />
-            eGFR: {gfr.toFixed(1)} mL/min/1.73m²
+            eGFR: {renalSimulation.effectiveGfr.toFixed(1)} mL/min/1.73m²
           </Badge>
           <Badge variant="outline" className="bg-card/80 backdrop-blur-sm border-warning text-warning">
-            Créatinine: {creatinine.toFixed(2)} mg/dL
+            Créatinine: {renalSimulation.effectiveCreatinine.toFixed(2)} mg/dL
+          </Badge>
+          <Badge variant="outline" className="bg-emerald-500/15 backdrop-blur-sm border-emerald-500 text-emerald-700">
+            Traitement: {renalSimulation.dose.toFixed(0)}% | effet {(renalSimulation.treatmentResponse * 100).toFixed(0)}%
           </Badge>
           <Badge
             variant="outline"
@@ -563,7 +594,7 @@ export function RealisticKidneyModel({
         </div>
 
         {/* Risk indicators */}
-        <div className="absolute top-4 right-4 space-y-2 pointer-events-none z-0">
+        <div className="absolute top-4 right-4 space-y-2 pointer-events-none z-10">
           {riskZones.map((zone, index) => (
             <Badge
               key={index}
@@ -574,28 +605,108 @@ export function RealisticKidneyModel({
             </Badge>
           ))}
         </div>
+
+        <div
+          className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(circle_at_50%_45%,transparent_34%,rgba(15,23,42,0.9)_100%)] transition-opacity"
+          style={{ opacity: darkeningOpacity }}
+        />
+      </div>
+
+      <div className="grid gap-3 rounded-lg border border-cyan-900/10 bg-white/85 p-3 shadow-sm lg:grid-cols-[minmax(0,1fr)_180px]">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-slate-900">Dose traitement rein</p>
+              <p className="text-[11px] text-cyan-800/70">IEC/ARA2 + SGLT2: protection glomerulaire simulee</p>
+            </div>
+            <span className="text-sm font-semibold text-emerald-700">{renalSimulation.dose.toFixed(0)}%</span>
+          </div>
+          <Slider
+            value={[interactiveTreatmentDose]}
+            max={100}
+            step={1}
+            className="w-full"
+            onValueChange={(val) => setInteractiveTreatmentDose(val[0])}
+          />
+        </div>
+
+        <div className="flex items-center gap-2 justify-end">
+          <Button variant="outline" size="icon" className="h-8 w-8 bg-transparent border-cyan-900/20" onClick={() => setIsPlaying(!isPlaying)}>
+            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+          </Button>
+          <Button variant="outline" size="icon" className="h-8 w-8 bg-transparent border-cyan-900/20" onClick={() => setRotation(1)}>
+            <RotateCw className="w-4 h-4" />
+          </Button>
+          <div className="min-w-24 flex-1">
+            <Slider value={[rotation * 50]} max={100} step={1} className="w-full" onValueChange={(val) => setRotation(val[0] / 50)} />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-2 md:grid-cols-3">
+        <SimulationGauge label="Gravite renale" value={renalSimulation.severityScore} tone="rose" />
+        <SimulationGauge label="Dose traitement" value={renalSimulation.dose} tone="emerald" />
+        <SimulationGauge label="Reponse nephroprotectrice" value={renalSimulation.treatmentResponse * 100} tone="cyan" />
       </div>
 
       {/* Real-time metrics - Compact */}
       <div className="grid grid-cols-3 gap-2 pt-1">
         <div className="space-y-0.5">
           <p className="text-xs text-cyan-400/70">Débit de Filtration</p>
-          <p className="text-sm font-semibold text-white">
-            {gfr.toFixed(1)} <span className="text-xs text-cyan-400/70">mL/min</span>
+          <p className="text-sm font-semibold text-slate-900">
+            {renalSimulation.effectiveGfr.toFixed(1)} <span className="text-xs text-cyan-700/70">mL/min</span>
           </p>
         </div>
         <div className="space-y-0.5">
           <p className="text-xs text-cyan-400/70">Protéinurie</p>
           <p className="text-sm font-semibold text-green-400">
-            0.15<span className="text-xs text-cyan-400/70">g/24h</span>
+            {renalSimulation.proteinuria.toFixed(2)}<span className="text-xs text-cyan-700/70">g/24h</span>
           </p>
         </div>
         <div className="space-y-0.5">
           <p className="text-xs text-cyan-400/70">Volume Urinaire</p>
-          <p className="text-sm font-semibold text-white">
-            1.8<span className="text-xs text-cyan-400/70">L/jour</span>
+          <p className="text-sm font-semibold text-slate-900">
+            {renalSimulation.urinaryVolume.toFixed(1)}<span className="text-xs text-cyan-700/70">L/jour</span>
           </p>
         </div>
+      </div>
+    </div>
+  )
+}
+
+function SimulationGauge({
+  label,
+  value,
+  tone,
+}: {
+  label: string
+  value: number
+  tone: "rose" | "emerald" | "cyan"
+}) {
+  const boundedValue = clamp(value, 0, 100)
+  const color = {
+    rose: "#e11d48",
+    emerald: "#059669",
+    cyan: "#0891b2",
+  }[tone]
+
+  return (
+    <div className="flex items-center gap-3 rounded-lg border border-cyan-900/10 bg-white/85 p-3 shadow-sm">
+      <div
+        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full"
+        style={{
+          background: `conic-gradient(${color} ${boundedValue * 3.6}deg, rgba(8,145,178,0.12) 0deg)`,
+        }}
+      >
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-xs font-semibold text-slate-900">
+          {boundedValue.toFixed(0)}%
+        </div>
+      </div>
+      <div>
+        <p className="text-xs font-semibold text-slate-900">{label}</p>
+        <p className="mt-1 text-[11px] leading-tight text-slate-500">
+          {tone === "rose" ? "Assombrit la scene si le rein se degrade" : "Simulation ajustable par curseur"}
+        </p>
       </div>
     </div>
   )

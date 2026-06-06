@@ -24,6 +24,7 @@ interface RealisticHeartModelProps {
   modelPath?: string
   saltLoad?: number
   projectedYears?: number
+  treatmentDose?: number
 }
 
 interface TwinPhysiology {
@@ -38,6 +39,9 @@ interface TwinPhysiology {
   lvWallThickening: number
   myocardialStiffness: number
   medicationResponse: number
+  treatmentDose: number
+  treatmentEffect: number
+  severityScore: number
 }
 
 const pipelineStages = [
@@ -1021,11 +1025,13 @@ export function RealisticHeartModel({
   modelPath,
   saltLoad = 48,
   projectedYears = 5,
+  treatmentDose = 42,
 }: RealisticHeartModelProps) {
   const [rotation, setRotation] = useState(1)
   const [isPlaying, setIsPlaying] = useState(true)
   const [isMounted, setIsMounted] = useState(false)
   const [interactiveSaltLoad, setInteractiveSaltLoad] = useState(saltLoad)
+  const [interactiveTreatmentDose, setInteractiveTreatmentDose] = useState(treatmentDose)
 
   useEffect(() => {
     setIsMounted(true)
@@ -1033,11 +1039,19 @@ export function RealisticHeartModel({
 
   const physiology = useMemo<TwinPhysiology>(() => {
     const normalizedSaltLoad = clamp(interactiveSaltLoad, 0, 100)
+    const normalizedTreatmentDose = clamp(interactiveTreatmentDose, 0, 100)
     const saltRatio = normalizedSaltLoad / 100
-    const peripheralResistance = 1 + saltRatio * 0.46
-    const circulatingVolume = 5 + saltRatio * 0.82
-    const systolicPressure = Math.round(bloodPressure.systolic + saltRatio * 24)
-    const diastolicPressure = Math.round(bloodPressure.diastolic + saltRatio * 14)
+    const treatmentRatio = normalizedTreatmentDose / 100
+    const treatmentEffect = clamp(treatmentRatio * (1 - saltRatio * 0.28), 0, 0.88)
+    const peripheralResistance = clamp(1 + saltRatio * 0.46 - treatmentEffect * 0.22, 0.82, 1.6)
+    const circulatingVolume = clamp(5 + saltRatio * 0.82 - treatmentEffect * 0.26, 4.6, 6.2)
+    const systolicPressure = Math.round(bloodPressure.systolic + saltRatio * 24 - treatmentEffect * 18)
+    const diastolicPressure = Math.round(bloodPressure.diastolic + saltRatio * 14 - treatmentEffect * 10)
+    const severityScore = clamp(
+      22 + saltRatio * 54 + Math.max(systolicPressure - 135, 0) * 0.65 - treatmentEffect * 28,
+      5,
+      96,
+    )
 
     return {
       saltLoad: normalizedSaltLoad,
@@ -1047,19 +1061,23 @@ export function RealisticHeartModel({
       peripheralResistance,
       circulatingVolume,
       afterload: systolicPressure * peripheralResistance,
-      arterialCompliance: clamp(1 - saltRatio * 0.34, 0.52, 1),
-      lvWallThickening: 1 + saltRatio * 0.18,
-      myocardialStiffness: 1 + saltRatio * 0.62,
-      medicationResponse: Math.max(0, 1 - saltRatio * 0.65),
+      arterialCompliance: clamp(1 - saltRatio * 0.34 + treatmentEffect * 0.12, 0.52, 1),
+      lvWallThickening: clamp(1 + saltRatio * 0.18 - treatmentEffect * 0.05, 1, 1.2),
+      myocardialStiffness: clamp(1 + saltRatio * 0.62 - treatmentEffect * 0.2, 1, 1.7),
+      medicationResponse: clamp(treatmentEffect * 100, 0, 100),
+      treatmentDose: normalizedTreatmentDose,
+      treatmentEffect,
+      severityScore,
     }
-  }, [bloodPressure.diastolic, bloodPressure.systolic, interactiveSaltLoad, projectedYears])
+  }, [bloodPressure.diastolic, bloodPressure.systolic, interactiveSaltLoad, interactiveTreatmentDose, projectedYears])
 
   const animationSpeed = (heartRate / 60) * 2 * Math.PI * (1 + physiology.saltLoad / 500)
+  const darkeningOpacity = clamp((physiology.severityScore - 46) / 100, 0, 0.38)
 
   if (!isMounted) {
     return (
       <div className="space-y-4">
-        <div className="relative aspect-square bg-black rounded-lg overflow-hidden flex items-center justify-center">
+        <div className="relative aspect-square overflow-hidden rounded-lg bg-[linear-gradient(180deg,#f8fdff,#e2f3f7)] flex items-center justify-center">
           <div className="text-muted-foreground">Chargement du modèle 3D...</div>
         </div>
       </div>
@@ -1068,21 +1086,21 @@ export function RealisticHeartModel({
 
   return (
     <div className="space-y-2 h-full flex flex-col">
-      <div className="relative w-full flex-1 bg-black rounded-lg overflow-hidden min-h-[400px]">
+      <div className="relative w-full flex-1 overflow-hidden rounded-lg bg-[linear-gradient(180deg,#f8fdff,#e2f3f7)] min-h-[400px]">
         <Canvas 
           shadows 
           camera={{ position: [0, 0.3, 5.5], fov: 55 }} 
           gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
           style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 1 }}
         >
-          <color attach="background" args={["#05070c"]} />
+          <color attach="background" args={["#f4fbfd"]} />
           {/* Éclairage trois points clinique */}
-          <ambientLight intensity={0.18} />
-          <hemisphereLight args={["#d6f6ff", "#1b0508", 0.42]} />
-          <directionalLight position={[4.5, 6.5, 4.5]} intensity={1.85} castShadow color="#fff5ee" />
-          <directionalLight position={[-4, 2.5, -2.8]} intensity={0.7} color="#8ed8ff" />
-          <pointLight position={[0, 1.5, 4.2]} intensity={1.05} color="#ffe1d6" />
-          <spotLight position={[0.5, 7, 1.2]} angle={0.42} penumbra={0.8} intensity={2.2} castShadow />
+          <ambientLight intensity={0.62} />
+          <hemisphereLight args={["#ffffff", "#c9e7ee", 0.78]} />
+          <directionalLight position={[4.5, 6.5, 4.5]} intensity={1.45} castShadow color="#ffffff" />
+          <directionalLight position={[-4, 2.5, -2.8]} intensity={0.55} color="#b7ecff" />
+          <pointLight position={[0, 1.5, 4.2]} intensity={0.75} color="#ffffff" />
+          <spotLight position={[0.5, 7, 1.2]} angle={0.42} penumbra={0.8} intensity={1.35} castShadow />
 
           {/* Modèle du cœur */}
           {modelPath ? (
@@ -1117,7 +1135,15 @@ export function RealisticHeartModel({
           <Badge variant="outline" className="bg-orange-500/15 backdrop-blur-sm border-orange-400 text-orange-200">
             Sel: {physiology.saltLoad.toFixed(0)}% | RVP x{physiology.peripheralResistance.toFixed(2)}
           </Badge>
+          <Badge variant="outline" className="bg-emerald-500/15 backdrop-blur-sm border-emerald-500 text-emerald-700">
+            Traitement: {physiology.treatmentDose.toFixed(0)}% | effet {physiology.medicationResponse.toFixed(0)}%
+          </Badge>
         </div>
+
+        <div
+          className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(circle_at_50%_45%,transparent_34%,rgba(15,23,42,0.88)_100%)] transition-opacity"
+          style={{ opacity: darkeningOpacity }}
+        />
 
         {/* Risk indicators - pointer-events-none pour ne pas bloquer le zoom */}
         <div className="absolute top-4 right-4 space-y-2 pointer-events-none z-10">
@@ -1139,22 +1165,41 @@ export function RealisticHeartModel({
         </div>
       </div>
 
-      <div className="grid gap-3 rounded-lg border border-[#1a2332] bg-[#0a0e1a]/80 p-3 lg:grid-cols-[minmax(0,1fr)_190px]">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-white">Charge saline chronique</p>
-              <p className="text-[11px] text-cyan-400/70">Couplage Windkessel: resistance peripherique + volume circulant</p>
+      <div className="grid gap-3 rounded-lg border border-cyan-900/10 bg-white/85 p-3 shadow-sm lg:grid-cols-[minmax(0,1fr)_190px]">
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-slate-900">Charge saline chronique</p>
+                <p className="text-[11px] text-cyan-800/70">Aggrave postcharge et volume circulant</p>
+              </div>
+              <span className="text-sm font-semibold text-orange-600">{physiology.saltLoad.toFixed(0)}%</span>
             </div>
-            <span className="text-sm font-semibold text-orange-300">{physiology.saltLoad.toFixed(0)}%</span>
+            <Slider
+              value={[interactiveSaltLoad]}
+              max={100}
+              step={1}
+              className="w-full"
+              onValueChange={(val) => setInteractiveSaltLoad(val[0])}
+            />
           </div>
-          <Slider
-            value={[interactiveSaltLoad]}
-            max={100}
-            step={1}
-            className="w-full"
-            onValueChange={(val) => setInteractiveSaltLoad(val[0])}
-          />
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-slate-900">Dose traitement cardio</p>
+                <p className="text-[11px] text-cyan-800/70">IEC/beta-bloquant: baisse pression et postcharge</p>
+              </div>
+              <span className="text-sm font-semibold text-emerald-700">{physiology.treatmentDose.toFixed(0)}%</span>
+            </div>
+            <Slider
+              value={[interactiveTreatmentDose]}
+              max={100}
+              step={1}
+              className="w-full"
+              onValueChange={(val) => setInteractiveTreatmentDose(val[0])}
+            />
+          </div>
         </div>
 
         <div className="flex items-center gap-2 justify-end">
@@ -1170,12 +1215,18 @@ export function RealisticHeartModel({
         </div>
       </div>
 
+      <div className="grid gap-2 md:grid-cols-3">
+        <SimulationGauge label="Gravite cardiaque" value={physiology.severityScore} tone="rose" />
+        <SimulationGauge label="Dose traitement" value={physiology.treatmentDose} tone="emerald" />
+        <SimulationGauge label="Reponse therapeutique" value={physiology.medicationResponse} tone="cyan" />
+      </div>
+
       {/* Real-time metrics - Compact */}
       <div className="grid grid-cols-3 gap-2 pt-1">
         <div className="space-y-0.5">
           <p className="text-xs text-cyan-400/70">Débit Cardiaque</p>
-          <p className="text-sm font-semibold text-white">
-            {(5.2 - physiology.saltLoad * 0.006).toFixed(1)} <span className="text-xs text-cyan-400/70">L/min</span>
+          <p className="text-sm font-semibold text-slate-900">
+            {(5.2 - physiology.saltLoad * 0.006 + physiology.treatmentEffect * 0.18).toFixed(1)} <span className="text-xs text-cyan-700/70">L/min</span>
           </p>
         </div>
         <div className="space-y-0.5">
@@ -1186,8 +1237,8 @@ export function RealisticHeartModel({
         </div>
         <div className="space-y-0.5">
           <p className="text-xs text-cyan-400/70">Volume Circulant</p>
-          <p className="text-sm font-semibold text-white">
-            {physiology.circulatingVolume.toFixed(1)}<span className="text-xs text-cyan-400/70"> L</span>
+          <p className="text-sm font-semibold text-slate-900">
+            {physiology.circulatingVolume.toFixed(1)}<span className="text-xs text-cyan-700/70"> L</span>
           </p>
         </div>
       </div>
@@ -1196,7 +1247,7 @@ export function RealisticHeartModel({
         <PhysiologyMetric label="Hypertrophie VG" value={`+${((physiology.lvWallThickening - 1) * 100).toFixed(0)}%`} />
         <PhysiologyMetric label="Compliance artérielle" value={`${(physiology.arterialCompliance * 100).toFixed(0)}%`} />
         <PhysiologyMetric label="Rigidité myocardique" value={`x${physiology.myocardialStiffness.toFixed(2)}`} />
-        <PhysiologyMetric label="Réponse canaux ioniques" value={`${(physiology.medicationResponse * 100).toFixed(0)}%`} />
+        <PhysiologyMetric label="Réponse canaux ioniques" value={`${physiology.medicationResponse.toFixed(0)}%`} />
       </div>
 
       <div className="grid gap-2 md:grid-cols-5">
@@ -1221,9 +1272,47 @@ export function RealisticHeartModel({
 
 function PhysiologyMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-[#1a2332] bg-[#0a0e1a]/70 px-2 py-1.5">
-      <p className="text-[10px] leading-tight text-cyan-400/70">{label}</p>
-      <p className="text-xs font-semibold text-white">{value}</p>
+    <div className="rounded-md border border-cyan-900/10 bg-white/80 px-2 py-1.5 shadow-sm">
+      <p className="text-[10px] leading-tight text-cyan-800/70">{label}</p>
+      <p className="text-xs font-semibold text-slate-900">{value}</p>
+    </div>
+  )
+}
+
+function SimulationGauge({
+  label,
+  value,
+  tone,
+}: {
+  label: string
+  value: number
+  tone: "rose" | "emerald" | "cyan"
+}) {
+  const boundedValue = clamp(value, 0, 100)
+  const color = {
+    rose: "#e11d48",
+    emerald: "#059669",
+    cyan: "#0891b2",
+  }[tone]
+
+  return (
+    <div className="flex items-center gap-3 rounded-lg border border-cyan-900/10 bg-white/85 p-3 shadow-sm">
+      <div
+        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full"
+        style={{
+          background: `conic-gradient(${color} ${boundedValue * 3.6}deg, rgba(8,145,178,0.12) 0deg)`,
+        }}
+      >
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-xs font-semibold text-slate-900">
+          {boundedValue.toFixed(0)}%
+        </div>
+      </div>
+      <div>
+        <p className="text-xs font-semibold text-slate-900">{label}</p>
+        <p className="mt-1 text-[11px] leading-tight text-slate-500">
+          {tone === "rose" ? "Assombrit la scene si le risque augmente" : "Simulation ajustable par curseur"}
+        </p>
+      </div>
     </div>
   )
 }

@@ -1,11 +1,29 @@
 "use client"
 
+import type { FormEvent } from "react"
 import { useState } from "react"
 import dynamic from "next/dynamic"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Activity, Bell, HeartPulse, History, Settings, TrendingUp, User, X } from "lucide-react"
+import {
+  Activity,
+  Bell,
+  Building2,
+  CheckCircle2,
+  ClipboardPlus,
+  FlaskConical,
+  HeartPulse,
+  History,
+  Save,
+  Scale,
+  Settings,
+  Stethoscope,
+  TrendingUp,
+  User,
+  WifiOff,
+  X,
+} from "lucide-react"
 import Link from "next/link"
 import { RiskTrajectoryChartEnhanced } from "@/components/risk-trajectory-chart-enhanced"
 import { HealthScoreGauge } from "@/components/health-score-gauge"
@@ -17,8 +35,8 @@ const RealisticHeartModel = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="relative aspect-square bg-black rounded-lg overflow-hidden flex items-center justify-center">
-        <div className="text-sm text-cyan-200/60">Chargement du modèle 3D...</div>
+      <div className="relative aspect-square overflow-hidden rounded-lg bg-[linear-gradient(180deg,#f8fdff,#e2f3f7)] flex items-center justify-center">
+        <div className="text-sm text-cyan-700/70">Chargement du modèle 3D...</div>
       </div>
     ),
   }
@@ -29,18 +47,84 @@ type TimeFilter = "realtime" | "3months" | "1year" | "5years"
 export function NeoSanteDashboard() {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("5years")
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [clinicalEntry, setClinicalEntry] = useState({
+    systolic: "140",
+    diastolic: "90",
+    creatinine: "1,6",
+    weight: "82",
+    symptoms: "Essoufflement intermittent, oedemes discrets en fin de journee.",
+  })
+  const [lastSavedEntry, setLastSavedEntry] = useState(clinicalEntry)
+  const [entrySaved, setEntrySaved] = useState(false)
 
   const navItems = [
     { href: "/", label: "Vue d'ensemble", icon: HeartPulse, active: true },
+    { href: "/medical-entry", label: "Saisie médecin", icon: ClipboardPlus },
     { href: "/nephrology", label: "Néphrologie", icon: Activity },
     { href: "/history", label: "Historique", icon: History },
     { href: "/predictions", label: "Prédictions", icon: TrendingUp },
   ]
 
+  const fieldReadiness = [
+    {
+      icon: Activity,
+      label: "Tension artérielle",
+      value: `${lastSavedEntry.systolic}/${lastSavedEntry.diastolic}`,
+      detail: "Brassard manuel ou automatique",
+      status: "Critique",
+    },
+    {
+      icon: FlaskConical,
+      label: "Créatininémie",
+      value: `${lastSavedEntry.creatinine} mg/dL`,
+      detail: "Laboratoire partenaire régional",
+      status: "À surveiller",
+    },
+    {
+      icon: Scale,
+      label: "Poids",
+      value: `${lastSavedEntry.weight} kg`,
+      detail: "Mesure hebdomadaire au centre",
+      status: "Stable",
+    },
+  ]
+
+  const deploymentImprovements = [
+    {
+      icon: WifiOff,
+      title: "Mode rural ultra-léger",
+      description:
+        "Saisie hors-ligne des constantes minimales, synchronisation différée et alertes compressées pour les zones à connexion instable.",
+    },
+    {
+      icon: Stethoscope,
+      title: "Relais communautaire",
+      description:
+        "Accès dédié aux infirmiers et agents de santé pour qualifier le risque, suivre les patients chroniques et escalader vers un spécialiste à distance.",
+    },
+    {
+      icon: Building2,
+      title: "Modèle B2B2C",
+      description:
+        "Licences portées par hôpitaux, assurances ou programmes publics afin de réduire les urgences coûteuses sans facturer directement les patients.",
+    },
+  ]
+
+  const handleClinicalEntryChange = (field: keyof typeof clinicalEntry, value: string) => {
+    setClinicalEntry((current) => ({ ...current, [field]: value }))
+    setEntrySaved(false)
+  }
+
+  const handleClinicalEntrySubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setLastSavedEntry(clinicalEntry)
+    setEntrySaved(true)
+  }
+
   return (
-    <div className="min-h-screen overflow-hidden bg-[#070c14] text-white lg:flex">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_47%_18%,rgba(44,224,210,0.08),transparent_34%),radial-gradient(circle_at_72%_86%,rgba(31,111,155,0.1),transparent_42%)]" />
-      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(rgba(255,255,255,0.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.018)_1px,transparent_1px)] bg-[size:38px_38px] opacity-40" />
+    <div className="neo-light-theme min-h-screen overflow-hidden bg-[#070c14] text-white lg:flex">
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_47%_18%,rgba(8,145,178,0.11),transparent_34%),radial-gradient(circle_at_72%_86%,rgba(14,165,233,0.1),transparent_42%)]" />
+      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(rgba(8,145,178,0.055)_1px,transparent_1px),linear-gradient(90deg,rgba(8,145,178,0.055)_1px,transparent_1px)] bg-[size:38px_38px] opacity-50" />
 
       <aside
         className={`${
@@ -149,6 +233,147 @@ export function NeoSanteDashboard() {
 
         <main className="flex-1 overflow-y-auto px-5 py-5 md:px-8 md:py-6">
           <div className="grid min-h-[calc(100vh-140px)] grid-cols-12 gap-5">
+            <div className="col-span-12">
+              <Card className="rounded-lg border border-cyan-200/10 bg-[#0a1421]/82 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_18px_60px_rgba(0,0,0,0.24)] backdrop-blur-xl">
+                <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+                  <div>
+                    <h3 className="flex items-center gap-3 text-lg font-semibold text-white">
+                      <span className="h-6 w-1 rounded-full bg-[#35d6ca] shadow-[0_0_14px_rgba(53,214,202,0.55)]" />
+                      Adaptation terrain au Togo
+                    </h3>
+                    <p className="mt-2 max-w-3xl text-sm leading-6 text-white/62">
+                      Le jumeau numérique reste exploitable avec peu de données continues : tension au brassard, créatininémie issue de laboratoires partenaires et poids. Les agents de santé peuvent suivre les patients, déclencher une télé-expertise et synchroniser les données dès que le réseau revient.
+                    </p>
+                  </div>
+                  <div className="rounded-md border border-emerald-300/25 bg-emerald-300/[0.07] px-3 py-2 text-sm font-medium text-emerald-200">
+                    Financement licences B2B2C
+                  </div>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-3">
+                  {fieldReadiness.map((item) => {
+                    const Icon = item.icon
+
+                    return (
+                      <div key={item.label} className="rounded-lg border border-white/10 bg-white/[0.035] p-4">
+                        <div className="mb-4 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#35d6ca]/25 bg-[#35d6ca]/10 text-[#86f4ed]">
+                              <Icon className="h-5 w-5" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-white">{item.label}</p>
+                              <p className="mt-1 text-xs text-white/50">{item.detail}</p>
+                            </div>
+                          </div>
+                          <span className="rounded-md border border-cyan-200/10 bg-black/20 px-2 py-1 text-xs font-medium text-white/70">
+                            {item.status}
+                          </span>
+                        </div>
+                        <p className="text-2xl font-semibold text-[#bffaf5]">{item.value}</p>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                <form onSubmit={handleClinicalEntrySubmit} className="mt-4 rounded-lg border border-cyan-200/10 bg-[#06101b]/80 p-4">
+                  <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-md border border-[#35d6ca]/25 bg-[#35d6ca]/10 text-[#86f4ed]">
+                        <ClipboardPlus className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-semibold text-white">Saisie clinique par le médecin</h4>
+                        <p className="mt-1 text-xs text-white/50">
+                          Le médecin peut compléter ou corriger les constantes pendant la consultation.
+                        </p>
+                      </div>
+                    </div>
+                    {entrySaved && (
+                      <div className="flex items-center gap-2 rounded-md border border-emerald-300/25 bg-emerald-300/[0.07] px-3 py-2 text-xs font-medium text-emerald-200">
+                        <CheckCircle2 className="h-4 w-4" />
+                        Données mises à jour
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid gap-3 md:grid-cols-4">
+                    <label className="space-y-2 text-xs font-medium text-white/65">
+                      Systolique
+                      <input
+                        value={clinicalEntry.systolic}
+                        onChange={(event) => handleClinicalEntryChange("systolic", event.target.value)}
+                        inputMode="numeric"
+                        className="h-10 w-full rounded-md border border-white/10 bg-black/25 px-3 text-sm font-semibold text-white outline-none transition focus:border-[#35d6ca]/60"
+                      />
+                    </label>
+                    <label className="space-y-2 text-xs font-medium text-white/65">
+                      Diastolique
+                      <input
+                        value={clinicalEntry.diastolic}
+                        onChange={(event) => handleClinicalEntryChange("diastolic", event.target.value)}
+                        inputMode="numeric"
+                        className="h-10 w-full rounded-md border border-white/10 bg-black/25 px-3 text-sm font-semibold text-white outline-none transition focus:border-[#35d6ca]/60"
+                      />
+                    </label>
+                    <label className="space-y-2 text-xs font-medium text-white/65">
+                      Créatininémie
+                      <input
+                        value={clinicalEntry.creatinine}
+                        onChange={(event) => handleClinicalEntryChange("creatinine", event.target.value)}
+                        className="h-10 w-full rounded-md border border-white/10 bg-black/25 px-3 text-sm font-semibold text-white outline-none transition focus:border-[#35d6ca]/60"
+                      />
+                    </label>
+                    <label className="space-y-2 text-xs font-medium text-white/65">
+                      Poids
+                      <input
+                        value={clinicalEntry.weight}
+                        onChange={(event) => handleClinicalEntryChange("weight", event.target.value)}
+                        inputMode="decimal"
+                        className="h-10 w-full rounded-md border border-white/10 bg-black/25 px-3 text-sm font-semibold text-white outline-none transition focus:border-[#35d6ca]/60"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="mt-3 block space-y-2 text-xs font-medium text-white/65">
+                    Notes cliniques et symptômes
+                    <textarea
+                      value={clinicalEntry.symptoms}
+                      onChange={(event) => handleClinicalEntryChange("symptoms", event.target.value)}
+                      rows={3}
+                      className="w-full resize-none rounded-md border border-white/10 bg-black/25 px-3 py-2 text-sm leading-6 text-white outline-none transition focus:border-[#35d6ca]/60"
+                    />
+                  </label>
+
+                  <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <p className="text-xs leading-5 text-white/48">
+                      La saisie manuelle complète les données terrain et peut être synchronisée avec le dossier patient dès que la connexion revient.
+                    </p>
+                    <Button type="submit" className="h-10 shrink-0 gap-2 rounded-md bg-[#35d6ca] px-4 text-sm font-semibold text-[#041015] hover:bg-[#61eee6]">
+                      <Save className="h-4 w-4" />
+                      Enregistrer les constantes
+                    </Button>
+                  </div>
+                </form>
+
+                <div className="mt-4 grid gap-4 lg:grid-cols-3">
+                  {deploymentImprovements.map((item) => {
+                    const Icon = item.icon
+
+                    return (
+                      <div key={item.title} className="rounded-lg border border-cyan-200/10 bg-[#06101b]/80 p-4">
+                        <div className="mb-3 flex items-center gap-3">
+                          <Icon className="h-5 w-5 text-[#35d6ca]" />
+                          <h4 className="text-sm font-semibold text-white">{item.title}</h4>
+                        </div>
+                        <p className="text-sm leading-6 text-white/58">{item.description}</p>
+                      </div>
+                    )
+                  })}
+                </div>
+              </Card>
+            </div>
+
             <div className="col-span-12 space-y-5 xl:col-span-3">
               <Card className="rounded-lg border border-cyan-200/10 bg-[#0a1421]/82 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_18px_60px_rgba(0,0,0,0.24)] backdrop-blur-xl">
                 <h3 className="mb-5 flex items-center gap-3 text-lg font-semibold text-white">
@@ -185,8 +410,8 @@ export function NeoSanteDashboard() {
                   <span className="rounded-md border border-rose-400/45 bg-rose-500/[0.08] px-3 py-1 text-xs font-medium text-rose-300">Valve aortique: 75%</span>
                   <span className="rounded-md border border-rose-400/45 bg-rose-500/[0.08] px-3 py-1 text-xs font-medium text-rose-300">Pression élevée: 60%</span>
                 </div>
-                <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-md bg-[radial-gradient(circle_at_50%_62%,rgba(43,218,210,0.12),transparent_35%),linear-gradient(180deg,rgba(4,12,21,0.4),rgba(3,9,16,0.96))]">
-                  <div className="pointer-events-none absolute inset-x-[8%] bottom-[15%] h-24 rounded-[50%] border border-[#35d6ca]/55 shadow-[0_0_30px_rgba(53,214,202,0.2)]" />
+                <div className="relative min-h-[520px] flex-1 overflow-hidden rounded-md bg-[radial-gradient(circle_at_50%_58%,rgba(103,232,249,0.34),transparent_35%),linear-gradient(180deg,rgba(248,253,255,0.96),rgba(226,243,247,0.9))]">
+                  <div className="pointer-events-none absolute inset-x-[8%] bottom-[15%] h-24 rounded-[50%] border border-[#35d6ca]/35 shadow-[0_0_30px_rgba(8,145,178,0.12)]" />
                   <RealisticHeartModel
                     heartRate={72}
                     bloodPressure={{ systolic: 140, diastolic: 90 }}

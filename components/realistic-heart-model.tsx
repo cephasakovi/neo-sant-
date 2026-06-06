@@ -290,8 +290,9 @@ export function RealisticHeartModel({
 
   return (
     <div className="space-y-4">
-      <div className="relative aspect-square bg-black rounded-lg overflow-hidden">
+      <div className="relative aspect-square overflow-hidden rounded-lg bg-[linear-gradient(180deg,#f8fdff,#e2f3f7)]">
         <Canvas shadows gl={{ antialias: true, alpha: true }}>
+          <color attach="background" args={["#f4fbfd"]} />
           <Suspense fallback={null}>
             {/* Éclairage */}
             <ambientLight intensity={0.6} />
@@ -380,4 +381,3 @@ export function RealisticHeartModel({
 // Note: Pour précharger un modèle GLTF, utilisez:
 // useGLTF.preload('/models/heart.glb')
 // dans un composant séparé ou dans le composant parent
-
