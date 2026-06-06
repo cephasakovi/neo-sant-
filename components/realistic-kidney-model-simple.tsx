@@ -5,7 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber"
 import { OrbitControls, useGLTF } from "@react-three/drei"
 import { Badge } from "@/components/ui/badge"
 import { Slider } from "@/components/ui/slider"
-import { Activity, Database, Layers3, Play, RotateCw, Pause } from "lucide-react"
+import { Activity, Database, Layers3, Play, RotateCw, Pause, TrendingDown, TrendingUp, Minus, Brain } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import * as THREE from "three"
 
@@ -99,6 +99,22 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max)
 }
 
+const NECROSIS_COLOR = new THREE.Color("#050304")
+const VITAL_COLOR = new THREE.Color("#ff8f7e")
+
+// Transforme une couleur de tissu selon le pronostic de la prédiction.
+// prognosis < 0 -> le rein se dégrade et tend vers le noir.
+// prognosis > 0 -> le rein s'éclaircit et reprend une teinte saine.
+function applyPrognosis(baseHex: string, prognosis: number) {
+  const color = new THREE.Color(baseHex)
+  if (prognosis < 0) {
+    color.lerp(NECROSIS_COLOR, clamp(-prognosis * 0.95, 0, 0.95))
+  } else if (prognosis > 0) {
+    color.lerp(VITAL_COLOR, clamp(prognosis * 0.6, 0, 0.6))
+  }
+  return color
+}
+
 function useKidneyTextures() {
   return useMemo(() => {
     const cortex = createOrganicTexture(["#4f0b0d", "#8f1117", "#c91c22", "#f06b5b"], {
@@ -151,10 +167,12 @@ function ProceduralKidneyWithAnimation({
   riskZones,
   rotation,
   animationSpeed,
+  prognosis,
 }: {
   riskZones: RiskZone[]
   rotation: number
   animationSpeed: number
+  prognosis: number
 }) {
   const kidneyRef = useRef<THREE.Group>(null)
 
@@ -168,20 +186,20 @@ function ProceduralKidneyWithAnimation({
 
   return (
     <group ref={kidneyRef} position={[0, 0, 0]}>
-      <ProceduralKidneys riskZones={riskZones} />
+      <ProceduralKidneys riskZones={riskZones} prognosis={prognosis} />
     </group>
   )
 }
 
 // Composant pour des reins procéduraux réalistes
-function ProceduralKidneys({ riskZones }: { riskZones: RiskZone[] }) {
+function ProceduralKidneys({ riskZones, prognosis = 0 }: { riskZones: RiskZone[]; prognosis?: number }) {
   const textures = useKidneyTextures()
 
   return (
     <>
       <group scale={[1.02, 1.02, 1.02]} position={[0, -0.08, 0]}>
-        <KidneyOrgan side="left" position={[-1.08, 0.0, 0]} textures={textures} />
-        <KidneyOrgan side="right" position={[1.08, -0.02, 0]} textures={textures} />
+        <KidneyOrgan side="left" position={[-1.08, 0.0, 0]} textures={textures} prognosis={prognosis} />
+        <KidneyOrgan side="right" position={[1.08, -0.02, 0]} textures={textures} prognosis={prognosis} />
         <RenalVascularTree />
       </group>
 
@@ -232,10 +250,12 @@ function KidneyOrgan({
   position,
   side,
   textures,
+  prognosis = 0,
 }: {
   position: [number, number, number]
   side: "left" | "right"
   textures: ReturnType<typeof useKidneyTextures>
+  prognosis?: number
 }) {
   const direction = side === "left" ? 1 : -1
 
@@ -243,22 +263,22 @@ function KidneyOrgan({
     <group position={position} rotation={[0.03, direction * 0.16, direction * 0.08]}>
       <mesh castShadow receiveShadow position={[-direction * 0.08, 0, 0]} scale={[0.5, 1.02, 0.32]}>
         <sphereGeometry args={[1, 72, 48]} />
-        <KidneyMaterial textures={textures} />
+        <KidneyMaterial textures={textures} prognosis={prognosis} />
       </mesh>
 
       <mesh castShadow receiveShadow position={[-direction * 0.18, 0.45, 0.02]} rotation={[0, 0, -direction * 0.14]} scale={[0.46, 0.48, 0.3]}>
         <sphereGeometry args={[1, 56, 36]} />
-        <KidneyMaterial textures={textures} />
+        <KidneyMaterial textures={textures} prognosis={prognosis} />
       </mesh>
 
       <mesh castShadow receiveShadow position={[-direction * 0.12, -0.5, 0.0]} rotation={[0, 0, direction * 0.1]} scale={[0.42, 0.52, 0.29]}>
         <sphereGeometry args={[1, 56, 36]} />
-        <KidneyMaterial textures={textures} />
+        <KidneyMaterial textures={textures} prognosis={prognosis} />
       </mesh>
 
       <mesh castShadow receiveShadow position={[direction * 0.16, -0.08, 0.01]} rotation={[0, 0, direction * 0.08]} scale={[0.22, 0.68, 0.24]}>
         <sphereGeometry args={[1, 44, 30]} />
-        <KidneyMaterial textures={textures} />
+        <KidneyMaterial textures={textures} prognosis={prognosis} />
       </mesh>
 
       <mesh position={[direction * 0.3, 0.02, 0.24]} rotation={[0, direction * 0.18, 0]} scale={[0.2, 0.46, 0.085]}>
@@ -311,23 +331,33 @@ function KidneyOrgan({
   )
 }
 
-function KidneyMaterial({ textures }: { textures: ReturnType<typeof useKidneyTextures> }) {
+function KidneyMaterial({
+  textures,
+  prognosis = 0,
+}: {
+  textures: ReturnType<typeof useKidneyTextures>
+  prognosis?: number
+}) {
+  const tissueColor = applyPrognosis("#b71219", prognosis)
+  const necrosis = Math.max(0, -prognosis)
+  const vitalEmissive = prognosis < 0 ? 0.08 * (1 + prognosis) : 0.08 * (1 + prognosis * 2.4)
+
   return (
     <meshPhysicalMaterial
-      color="#b71219"
+      color={tissueColor}
       map={textures.cortex}
       bumpMap={textures.bump}
       bumpScale={0.028}
       displacementMap={textures.bump}
       displacementScale={0.004}
-      roughness={0.24}
+      roughness={clamp(0.24 + necrosis * 0.5, 0, 1)}
       metalness={0.04}
-      clearcoat={0.88}
+      clearcoat={clamp(0.88 - necrosis * 0.8, 0, 1)}
       clearcoatRoughness={0.12}
-      sheen={0.8}
+      sheen={clamp(0.8 - necrosis * 0.7, 0, 1)}
       sheenColor="#ffb4a8"
       emissive="#4a0508"
-      emissiveIntensity={0.08}
+      emissiveIntensity={clamp(vitalEmissive, 0, 1)}
     />
   )
 }
@@ -486,10 +516,32 @@ export function RealisticKidneyModel({
   const [isPlaying, setIsPlaying] = useState(true)
   const [isMounted, setIsMounted] = useState(false)
   const [interactiveTreatmentDose, setInteractiveTreatmentDose] = useState(treatmentDose)
+  // Scénario de prédiction: -100 (évolution défavorable) -> +100 (évolution favorable)
+  const [scenarioTarget, setScenarioTarget] = useState(0)
+  const [scenarioDisplay, setScenarioDisplay] = useState(0)
+  const scenarioRef = useRef(0)
 
   useEffect(() => {
     setIsMounted(true)
   }, [])
+
+  // Transition progressive du rein vers le scénario prédit (noircit / éclaircit en douceur)
+  useEffect(() => {
+    let raf = 0
+    const step = () => {
+      const diff = scenarioTarget - scenarioRef.current
+      if (Math.abs(diff) < 0.4) {
+        scenarioRef.current = scenarioTarget
+        setScenarioDisplay(scenarioTarget)
+        return
+      }
+      scenarioRef.current += diff * 0.08
+      setScenarioDisplay(scenarioRef.current)
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [scenarioTarget])
 
   const renalSimulation = useMemo(() => {
     const dose = clamp(interactiveTreatmentDose, 0, 100)
@@ -513,7 +565,12 @@ export function RealisticKidneyModel({
 
   // Animation basée sur le débit de filtration (plus lent que le cœur)
   const animationSpeed = (renalSimulation.effectiveGfr / 60) * 0.5 * Math.PI
-  const darkeningOpacity = clamp((renalSimulation.severityScore - 44) / 100, 0, 0.42)
+  const prognosis = clamp(scenarioDisplay / 100, -1, 1)
+  const negativeOutcome = Math.max(0, -prognosis)
+  const positiveOutcome = Math.max(0, prognosis)
+  const severityDark = clamp((renalSimulation.severityScore - 44) / 100, 0, 0.42)
+  const darkeningOpacity = clamp(severityDark + negativeOutcome * 0.85, 0, 0.9)
+  const brighteningOpacity = clamp(positiveOutcome * 0.6, 0, 0.6)
 
   if (!isMounted) {
     return (
@@ -563,6 +620,7 @@ export function RealisticKidneyModel({
                   riskZones={riskZones}
                   rotation={isPlaying ? rotation : 0}
                   animationSpeed={animationSpeed}
+                  prognosis={prognosis}
                 />
               }
             >
@@ -578,6 +636,7 @@ export function RealisticKidneyModel({
               riskZones={riskZones}
               rotation={isPlaying ? rotation : 0}
               animationSpeed={animationSpeed}
+              prognosis={prognosis}
             />
           )}
 
@@ -624,8 +683,12 @@ export function RealisticKidneyModel({
         </div>
 
         <div
-          className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(circle_at_50%_45%,transparent_34%,rgba(15,23,42,0.9)_100%)] transition-opacity"
+          className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(circle_at_50%_45%,transparent_34%,rgba(8,5,8,0.95)_100%)] transition-opacity duration-300"
           style={{ opacity: darkeningOpacity }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(circle_at_50%_45%,rgba(190,250,245,0.85),rgba(125,222,216,0.25)_45%,transparent_70%)] mix-blend-screen transition-opacity duration-300"
+          style={{ opacity: brighteningOpacity }}
         />
 
         <div className="absolute bottom-4 left-4 right-4 z-10 grid gap-2 pointer-events-none sm:grid-cols-3">
@@ -643,6 +706,72 @@ export function RealisticKidneyModel({
             )
           })}
         </div>
+      </div>
+
+      <div className="rounded-lg border border-cyan-900/10 bg-white/90 p-3 shadow-sm">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-cyan-300 bg-cyan-50 text-cyan-700">
+              <Brain className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-slate-900">Prédiction d'évolution</p>
+              <p className="text-[11px] text-cyan-800/70">Projette la conséquence sur le rein</p>
+            </div>
+          </div>
+          <span
+            className="text-xs font-semibold"
+            style={{ color: prognosis < -0.05 ? "#b91c1c" : prognosis > 0.05 ? "#0e9488" : "#64748b" }}
+          >
+            {prognosis < -0.05 ? "Défavorable" : prognosis > 0.05 ? "Favorable" : "Neutre"}{" "}
+            {scenarioDisplay > 0 ? "+" : ""}
+            {scenarioDisplay.toFixed(0)}
+          </span>
+        </div>
+        <div className="mb-3 grid grid-cols-3 gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 border-red-300 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100"
+            onClick={() => setScenarioTarget(-85)}
+          >
+            <TrendingDown className="h-3.5 w-3.5" />
+            Défavorable
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            onClick={() => setScenarioTarget(0)}
+          >
+            <Minus className="h-3.5 w-3.5" />
+            Neutre
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+            onClick={() => setScenarioTarget(85)}
+          >
+            <TrendingUp className="h-3.5 w-3.5" />
+            Favorable
+          </Button>
+        </div>
+        <Slider
+          value={[scenarioTarget]}
+          min={-100}
+          max={100}
+          step={1}
+          className="w-full"
+          onValueChange={(val) => setScenarioTarget(val[0])}
+        />
+        <p className="mt-2 text-[11px] leading-tight text-slate-500">
+          {prognosis < -0.05
+            ? "Pronostic défavorable : le cortex rénal se dégrade et s'assombrit progressivement vers le noir."
+            : prognosis > 0.05
+              ? "Pronostic favorable : le cortex rénal se revitalise, s'éclaircit et retrouve son éclat."
+              : "État de référence : déplacez le curseur ou choisissez un scénario pour visualiser la conséquence."}
+        </p>
       </div>
 
       <div className="grid gap-3 rounded-lg border border-cyan-900/10 bg-white/85 p-3 shadow-sm lg:grid-cols-[minmax(0,1fr)_180px]">

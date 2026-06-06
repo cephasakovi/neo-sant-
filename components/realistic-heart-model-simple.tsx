@@ -5,7 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber"
 import { OrbitControls, useGLTF } from "@react-three/drei"
 import { Badge } from "@/components/ui/badge"
 import { Slider } from "@/components/ui/slider"
-import { Activity, Database, GitBranch, Layers3, Pill, RotateCw, Play, Pause } from "lucide-react"
+import { Activity, Database, GitBranch, Layers3, Pill, RotateCw, Play, Pause, TrendingDown, TrendingUp, Minus, Brain } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import * as THREE from "three"
 
@@ -82,6 +82,22 @@ const statusBadgeClass =
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max)
+}
+
+const NECROSIS_COLOR = new THREE.Color("#050304")
+const VITAL_COLOR = new THREE.Color("#ff8f7e")
+
+// Transforme une couleur de tissu selon le pronostic de la prédiction.
+// prognosis < 0 -> l'organe se dévitalise et tend vers le noir.
+// prognosis > 0 -> l'organe s'éclaircit et reprend une teinte saine.
+function applyPrognosis(baseHex: string, prognosis: number) {
+  const color = new THREE.Color(baseHex)
+  if (prognosis < 0) {
+    color.lerp(NECROSIS_COLOR, clamp(-prognosis * 0.95, 0, 0.95))
+  } else if (prognosis > 0) {
+    color.lerp(VITAL_COLOR, clamp(prognosis * 0.6, 0, 0.6))
+  }
+  return color
 }
 
 function createOrganicTexture(
@@ -209,11 +225,13 @@ function ProceduralHeartWithAnimation({
   rotation,
   animationSpeed,
   physiology,
+  prognosis,
 }: {
   riskZones: RiskZone[]
   rotation: number
   animationSpeed: number
   physiology: TwinPhysiology
+  prognosis: number
 }) {
   const heartRef = useRef<THREE.Group>(null)
 
@@ -228,14 +246,22 @@ function ProceduralHeartWithAnimation({
   return (
     <>
       <group ref={heartRef} position={[0, 0, 0]}>
-        <ProceduralHeart riskZones={riskZones} physiology={physiology} />
+        <ProceduralHeart riskZones={riskZones} physiology={physiology} prognosis={prognosis} />
       </group>
     </>
   )
 }
 
 // Composant pour un cœur procédural réaliste
-function ProceduralHeart({ riskZones, physiology }: { riskZones: RiskZone[]; physiology: TwinPhysiology }) {
+function ProceduralHeart({
+  riskZones,
+  physiology,
+  prognosis,
+}: {
+  riskZones: RiskZone[]
+  physiology: TwinPhysiology
+  prognosis: number
+}) {
   const textures = useHeartTextures()
   const heartTissueColor = "#8b1f24"
   const heartTissueColorLight = "#b52b32"
@@ -258,18 +284,19 @@ function ProceduralHeart({ riskZones, physiology }: { riskZones: RiskZone[]; phy
               emissiveIntensity={0.14 + saltIntensity * 0.12}
               roughness={0.48 + saltIntensity * 0.12}
               textures={textures}
+              prognosis={prognosis}
             />
           </mesh>
 
           <mesh position={[-0.08, -1.7, -0.06]} rotation={[0.02, 0.08, 0.04]} castShadow receiveShadow scale={[0.68 * lvScale, 1.34 * lvScale, 0.58 * lvScale]}>
             <coneGeometry args={[0.74, 1.72, 96]} />
-            <MyocardiumMaterial color={heartTissueColor} bumpScale={0.052} emissiveIntensity={0.12} roughness={0.5} textures={textures} />
+            <MyocardiumMaterial color={heartTissueColor} bumpScale={0.052} emissiveIntensity={0.12} roughness={0.5} textures={textures} prognosis={prognosis} />
           </mesh>
 
           {/* Ventricule droit: lobe avant plus fin, collé au volume principal */}
           <mesh position={[0.46, -0.28, 0.36]} castShadow receiveShadow rotation={[0.02, 0.24, 0.1]} scale={[0.58, 1.48, 0.42]}>
             <sphereGeometry args={[1, 80, 56]} />
-            <MyocardiumMaterial color={heartTissueColorLight} bumpScale={0.048} emissiveIntensity={0.13} roughness={0.52} textures={textures} />
+            <MyocardiumMaterial color={heartTissueColorLight} bumpScale={0.048} emissiveIntensity={0.13} roughness={0.52} textures={textures} prognosis={prognosis} />
           </mesh>
 
           {/* Sillon interventriculaire pour casser l'aspect blob */}
@@ -281,11 +308,11 @@ function ProceduralHeart({ riskZones, physiology }: { riskZones: RiskZone[]; phy
           {/* Oreillettes */}
           <mesh position={[-0.68, 0.86, -0.2]} castShadow receiveShadow rotation={[0.14, -0.06, -0.32]} scale={[0.78, 0.88, 0.52]}>
             <sphereGeometry args={[1, 64, 44]} />
-            <MyocardiumMaterial color="#9d2328" bumpScale={0.04} emissiveIntensity={0.1} roughness={0.56} textures={textures} />
+            <MyocardiumMaterial color="#9d2328" bumpScale={0.04} emissiveIntensity={0.1} roughness={0.56} textures={textures} prognosis={prognosis} />
           </mesh>
           <mesh position={[0.34, 0.98, 0.16]} castShadow receiveShadow rotation={[0.12, -0.08, 0.08]} scale={[0.56, 0.7, 0.46]}>
             <sphereGeometry args={[1, 64, 44]} />
-            <MyocardiumMaterial color="#a92a30" bumpScale={0.04} emissiveIntensity={0.1} roughness={0.56} textures={textures} />
+            <MyocardiumMaterial color="#a92a30" bumpScale={0.04} emissiveIntensity={0.1} roughness={0.56} textures={textures} prognosis={prognosis} />
           </mesh>
           <mesh position={[-1.02, 0.76, -0.05]} rotation={[0.2, 0.15, -0.52]} scale={[0.42, 0.2, 0.25]}>
             <sphereGeometry args={[1, 32, 24]} />
@@ -296,7 +323,7 @@ function ProceduralHeart({ riskZones, physiology }: { riskZones: RiskZone[]; phy
             <meshStandardMaterial color="#a7262c" roughness={0.74} metalness={0.03} />
           </mesh>
 
-          <ChamberFillConnectors textures={textures} lvScale={lvScale} />
+          <ChamberFillConnectors textures={textures} lvScale={lvScale} prognosis={prognosis} />
           <PericardialFatPads texture={textures.fat} />
           <MuscleFiberStrands />
           <EpicardialSurfaceDetails texture={textures.fat} />
@@ -349,30 +376,32 @@ function ProceduralHeart({ riskZones, physiology }: { riskZones: RiskZone[]; phy
 function ChamberFillConnectors({
   lvScale,
   textures,
+  prognosis = 0,
 }: {
   lvScale: number
   textures: ReturnType<typeof useHeartTextures>
+  prognosis?: number
 }) {
   return (
     <group>
       <mesh position={[0.12, -0.34, 0.18]} rotation={[0.02, 0.1, -0.03]} scale={[0.68, 1.28, 0.44]} castShadow receiveShadow>
         <sphereGeometry args={[1, 64, 44]} />
-        <MyocardiumMaterial color="#982329" bumpScale={0.04} emissiveIntensity={0.11} roughness={0.54} textures={textures} />
+        <MyocardiumMaterial color="#982329" bumpScale={0.04} emissiveIntensity={0.11} roughness={0.54} textures={textures} prognosis={prognosis} />
       </mesh>
 
       <mesh position={[-0.12, -1.18, -0.05]} rotation={[0.02, 0.08, -0.02]} scale={[0.74 * lvScale, 0.72, 0.6]} castShadow receiveShadow>
         <sphereGeometry args={[1, 56, 36]} />
-        <MyocardiumMaterial color="#861d22" bumpScale={0.045} emissiveIntensity={0.1} roughness={0.55} textures={textures} />
+        <MyocardiumMaterial color="#861d22" bumpScale={0.045} emissiveIntensity={0.1} roughness={0.55} textures={textures} prognosis={prognosis} />
       </mesh>
 
       <mesh position={[-0.44, 0.34, -0.12]} rotation={[0.12, -0.08, -0.18]} scale={[0.56, 0.58, 0.42]} castShadow receiveShadow>
         <sphereGeometry args={[1, 48, 32]} />
-        <MyocardiumMaterial color="#942126" bumpScale={0.035} emissiveIntensity={0.1} roughness={0.56} textures={textures} />
+        <MyocardiumMaterial color="#942126" bumpScale={0.035} emissiveIntensity={0.1} roughness={0.56} textures={textures} prognosis={prognosis} />
       </mesh>
 
       <mesh position={[0.34, 0.4, 0.28]} rotation={[0.08, 0.18, 0.1]} scale={[0.46, 0.62, 0.38]} castShadow receiveShadow>
         <sphereGeometry args={[1, 48, 32]} />
-        <MyocardiumMaterial color="#a8272e" bumpScale={0.035} emissiveIntensity={0.1} roughness={0.56} textures={textures} />
+        <MyocardiumMaterial color="#a8272e" bumpScale={0.035} emissiveIntensity={0.1} roughness={0.56} textures={textures} prognosis={prognosis} />
       </mesh>
     </group>
   )
@@ -384,30 +413,39 @@ function MyocardiumMaterial({
   emissiveIntensity,
   roughness,
   textures,
+  prognosis = 0,
 }: {
   bumpScale: number
   color: string
   emissiveIntensity: number
   roughness: number
   textures: ReturnType<typeof useHeartTextures>
+  prognosis?: number
 }) {
+  const tissueColor = applyPrognosis(color, prognosis)
+  const vitalEmissive =
+    prognosis < 0
+      ? emissiveIntensity * (1 + prognosis) // s'éteint à mesure que l'organe meurt
+      : emissiveIntensity * (1 + prognosis * 1.8)
+  const necrosis = Math.max(0, -prognosis)
+
   return (
     <meshPhysicalMaterial
-      color={color}
+      color={tissueColor}
       map={textures.myocardium}
       bumpMap={textures.myocardiumBump}
       bumpScale={bumpScale}
       displacementMap={textures.myocardiumBump}
       displacementScale={0.012}
-      roughness={roughness}
+      roughness={clamp(roughness + necrosis * 0.4, 0, 1)}
       metalness={0.02}
-      clearcoat={0.45}
+      clearcoat={clamp(0.45 - necrosis * 0.4, 0, 1)}
       clearcoatRoughness={0.26}
-      sheen={0.7}
+      sheen={clamp(0.7 - necrosis * 0.6, 0, 1)}
       sheenColor="#ffb4a6"
       sheenRoughness={0.58}
       emissive="#3d080d"
-      emissiveIntensity={emissiveIntensity}
+      emissiveIntensity={clamp(vitalEmissive, 0, 1)}
       reflectivity={0.28}
       transmission={0.02}
       thickness={0.36}
@@ -1035,10 +1073,32 @@ export function RealisticHeartModel({
   const [isMounted, setIsMounted] = useState(false)
   const [interactiveSaltLoad, setInteractiveSaltLoad] = useState(saltLoad)
   const [interactiveTreatmentDose, setInteractiveTreatmentDose] = useState(treatmentDose)
+  // Scénario de prédiction: -100 (évolution défavorable) -> +100 (évolution favorable)
+  const [scenarioTarget, setScenarioTarget] = useState(0)
+  const [scenarioDisplay, setScenarioDisplay] = useState(0)
+  const scenarioRef = useRef(0)
 
   useEffect(() => {
     setIsMounted(true)
   }, [])
+
+  // Transition progressive de l'organe vers le scénario prédit (noircit / éclaircit en douceur)
+  useEffect(() => {
+    let raf = 0
+    const step = () => {
+      const diff = scenarioTarget - scenarioRef.current
+      if (Math.abs(diff) < 0.4) {
+        scenarioRef.current = scenarioTarget
+        setScenarioDisplay(scenarioTarget)
+        return
+      }
+      scenarioRef.current += diff * 0.08
+      setScenarioDisplay(scenarioRef.current)
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [scenarioTarget])
 
   const physiology = useMemo<TwinPhysiology>(() => {
     const normalizedSaltLoad = clamp(interactiveSaltLoad, 0, 100)
@@ -1075,7 +1135,13 @@ export function RealisticHeartModel({
   }, [bloodPressure.diastolic, bloodPressure.systolic, interactiveSaltLoad, interactiveTreatmentDose, projectedYears])
 
   const animationSpeed = (heartRate / 60) * 2 * Math.PI * (1 + physiology.saltLoad / 500)
-  const darkeningOpacity = clamp((physiology.severityScore - 46) / 100, 0, 0.38)
+  const prognosis = clamp(scenarioDisplay / 100, -1, 1)
+  const negativeOutcome = Math.max(0, -prognosis)
+  const positiveOutcome = Math.max(0, prognosis)
+  // Le voile sombre combine la gravité physiologique et l'évolution défavorable prédite
+  const severityDark = clamp((physiology.severityScore - 46) / 100, 0, 0.38)
+  const darkeningOpacity = clamp(severityDark + negativeOutcome * 0.85, 0, 0.9)
+  const brighteningOpacity = clamp(positiveOutcome * 0.6, 0, 0.6)
 
   if (!isMounted) {
     return (
@@ -1107,11 +1173,11 @@ export function RealisticHeartModel({
 
           {/* Modèle du cœur */}
           {modelPath ? (
-            <Suspense fallback={<ProceduralHeartWithAnimation riskZones={riskZones} rotation={isPlaying ? rotation : 0} animationSpeed={animationSpeed} physiology={physiology} />}>
+            <Suspense fallback={<ProceduralHeartWithAnimation riskZones={riskZones} rotation={isPlaying ? rotation : 0} animationSpeed={animationSpeed} physiology={physiology} prognosis={prognosis} />}>
               <GLTFHeartModel modelPath={modelPath} riskZones={riskZones} rotation={isPlaying ? rotation : 0} animationSpeed={animationSpeed} />
             </Suspense>
           ) : (
-            <ProceduralHeartWithAnimation riskZones={riskZones} rotation={isPlaying ? rotation : 0} animationSpeed={animationSpeed} physiology={physiology} />
+            <ProceduralHeartWithAnimation riskZones={riskZones} rotation={isPlaying ? rotation : 0} animationSpeed={animationSpeed} physiology={physiology} prognosis={prognosis} />
           )}
 
           {/* Contrôles orbitaux */}
@@ -1153,8 +1219,12 @@ export function RealisticHeartModel({
         </div>
 
         <div
-          className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(circle_at_50%_45%,transparent_34%,rgba(15,23,42,0.88)_100%)] transition-opacity"
+          className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(circle_at_50%_45%,transparent_34%,rgba(8,5,8,0.95)_100%)] transition-opacity duration-300"
           style={{ opacity: darkeningOpacity }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(circle_at_50%_45%,rgba(190,250,245,0.85),rgba(125,222,216,0.25)_45%,transparent_70%)] mix-blend-screen transition-opacity duration-300"
+          style={{ opacity: brighteningOpacity }}
         />
 
         <div className="absolute bottom-4 left-4 right-4 z-10 grid gap-2 pointer-events-none sm:grid-cols-3">
@@ -1162,6 +1232,76 @@ export function RealisticHeartModel({
           <ModelLayerBadge label="Maillage EF" value="tetraedres GMSH" tone="blue" />
           <ModelLayerBadge label="G&R + openCARP" value={`+${projectedYears} ans`} tone="violet" />
         </div>
+      </div>
+
+      <div className="rounded-lg border border-cyan-900/10 bg-white/90 p-3 shadow-sm">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-cyan-300 bg-cyan-50 text-cyan-700">
+              <Brain className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-slate-900">Prédiction d'évolution</p>
+              <p className="text-[11px] text-cyan-800/70">Projette la conséquence sur l'organe</p>
+            </div>
+          </div>
+          <span
+            className="text-xs font-semibold"
+            style={{ color: prognosis < -0.05 ? "#b91c1c" : prognosis > 0.05 ? "#0e9488" : "#64748b" }}
+          >
+            {prognosis < -0.05
+              ? "Défavorable"
+              : prognosis > 0.05
+                ? "Favorable"
+                : "Neutre"}{" "}
+            {scenarioDisplay > 0 ? "+" : ""}
+            {scenarioDisplay.toFixed(0)}
+          </span>
+        </div>
+        <div className="mb-3 grid grid-cols-3 gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 border-red-300 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100"
+            onClick={() => setScenarioTarget(-85)}
+          >
+            <TrendingDown className="h-3.5 w-3.5" />
+            Défavorable
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 border-slate-300 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            onClick={() => setScenarioTarget(0)}
+          >
+            <Minus className="h-3.5 w-3.5" />
+            Neutre
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+            onClick={() => setScenarioTarget(85)}
+          >
+            <TrendingUp className="h-3.5 w-3.5" />
+            Favorable
+          </Button>
+        </div>
+        <Slider
+          value={[scenarioTarget]}
+          min={-100}
+          max={100}
+          step={1}
+          className="w-full"
+          onValueChange={(val) => setScenarioTarget(val[0])}
+        />
+        <p className="mt-2 text-[11px] leading-tight text-slate-500">
+          {prognosis < -0.05
+            ? "Pronostic défavorable : le myocarde se dévitalise et s'assombrit progressivement vers le noir."
+            : prognosis > 0.05
+              ? "Pronostic favorable : le myocarde se revitalise, s'éclaircit et retrouve son éclat."
+              : "État de référence : déplacez le curseur ou choisissez un scénario pour visualiser la conséquence."}
+        </p>
       </div>
 
       <div className="grid gap-3 rounded-lg border border-cyan-900/10 bg-white/85 p-3 shadow-sm lg:grid-cols-[minmax(0,1fr)_190px]">
